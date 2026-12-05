@@ -12,6 +12,10 @@ on:
     - cron: "30 16 * * 1-5"   # 19:30 TR  tahmin
     - cron: "30 18 * * 1-5"   # 21:30 TR  tahmin (yedek)
     - cron: "0 5 * * 2-6"     # 08:00 TR  dünün tahmini (son yedek, seans 10:00'da açılır)
+    # GitHub zamanlanmış işleri saatlerce geciktirebiliyor ya da hiç başlatmıyor. Akşamdan sabaha
+    # yarım saatte bir ek deneme: tahmin bir kez kaydedildikten sonra diğerleri hiçbir şey yapmaz.
+    - cron: "17,47 16-23 * * 1-5"   # 19:17-02:47 TR
+    - cron: "17,47 0-5 * * 2-6"     # 03:17-08:47 TR (son süre 09:55)
   workflow_dispatch:
     inputs:
       is:
