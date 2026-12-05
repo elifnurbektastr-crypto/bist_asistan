@@ -101,6 +101,18 @@ def test_tatil_satirlari_atilir_kur_serisine_dokunulmaz(yf_ornek):
     assert len(tatil_satirlarini_at(kur)) == len(kur)
 
 
+def test_endeksin_hacmi_gelmemis_son_gunu_atilmaz(yf_ornek):
+    """Yahoo endeks hacmini geç dolduruyor: son gün korunur, aradaki tatil yine atılır."""
+    from src.data.fetch import tatil_satirlarini_at
+    df = standartlastir(yf_ornek)
+    df.loc["2024-01-08", "hacim"] = 0
+    df.loc[df.index[-1], "hacim"] = 0
+    assert df.index[-1] not in tatil_satirlarini_at(df).index          # hisse: eski davranış
+    endeks = tatil_satirlarini_at(df, son_satiri_koru=True)
+    assert endeks.index[-1] == df.index[-1]
+    assert pd.Timestamp("2024-01-08") not in endeks.index
+
+
 def test_evds_parcalari_bosluksuz_ve_cakismasiz():
     from src.data.fetch import evds_parcalari
     parcalar = evds_parcalari("2015-01-01", "2021-06-30", 3)

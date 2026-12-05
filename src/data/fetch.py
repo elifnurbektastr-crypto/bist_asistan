@@ -77,16 +77,23 @@ def standartlastir(ham: pd.DataFrame) -> pd.DataFrame:
     return cikti
 
 
-def tatil_satirlarini_at(df: pd.DataFrame) -> pd.DataFrame:
+def tatil_satirlarini_at(df: pd.DataFrame, son_satiri_koru: bool = False) -> pd.DataFrame:
     """Hacmi sıfır olan günleri atar (resmi tatiller, işlem durdurmaları).
 
     Yahoo tatil günlerini önceki fiyatla doldurup ekliyor: bu sahte günler volatiliteyi
     düşük gösterir ve 'N işlem günü sonrası' hedeflerini kaydırır.
     Hacmi hiç olmayan seriler (ör. döviz kuru) olduğu gibi bırakılır.
+
+    son_satiri_koru: endeks için. Yahoo endeksin hacmini kapanıştan saatler sonra dolduruyor;
+    o akşam 0 görünen son gün tatil değildir. Gerçek bir tatilse ertesi işlem gününde son satır
+    olmaktan çıkar ve atılır (o arada hisseler güncel sayılmayacağı için tahmin de üretilmez).
     """
     if df.empty or (df["hacim"] > 0).mean() < 0.5:
         return df
-    return df[df["hacim"] > 0]
+    gecerli = df["hacim"] > 0
+    if son_satiri_koru:
+        gecerli.iloc[-1] = True
+    return df[gecerli]
 
 
 def elle_duzeltmeleri_uygula(df: pd.DataFrame, duzeltmeler: pd.DataFrame) -> pd.DataFrame:
@@ -268,7 +275,7 @@ def fiyat_verisi(semboller: list[str], baslangic: str = config.BASLANGIC_TARIHI,
     semboller = [config.yf_sembol(s) for s in semboller]
     if cevrimdisi:
         sonuc = {s: df for s in semboller if (df := cache.oku(s, FIYAT_KLASORU, dizin)) is not None}
-        return {s: elle_duzeltmeleri_uygula(tatil_satirlarini_at(df), elle_duzeltmeler(s))
+        return {s: elle_duzeltmeleri_uygula(tatil_satirlarini_at(df, s == config.ENDEKS), elle_duzeltmeler(s))
                 for s, df in sonuc.items()}
     sonuc: dict[str, pd.DataFrame] = {}
     artimli: dict[str, pd.DataFrame] = {}
@@ -293,7 +300,7 @@ def fiyat_verisi(semboller: list[str], baslangic: str = config.BASLANGIC_TARIHI,
                 log.warning("%s güncellenemedi, önbellekteki eski veri kullanılıyor.", s)
                 sonuc[s] = eski
                 continue
-            yeni = tamamlanmamis_cubugu_at(tatil_satirlarini_at(standartlastir(indirilen[s])))
+            yeni = tamamlanmamis_cubugu_at(tatil_satirlarini_at(standartlastir(indirilen[s]), s == config.ENDEKS))
             birlesik = artimli_birlestir(eski, yeni)
             if birlesik is None:
                 log.info("%s: yeni bölünme/temettü ya da düzeltme farkı, tamamı yeniden indirilecek.", s)
@@ -314,12 +321,12 @@ def fiyat_verisi(semboller: list[str], baslangic: str = config.BASLANGIC_TARIHI,
                 else:
                     log.error("%s indirilemedi ve önbellekte yok.", s)
                 continue
-            df = tamamlanmamis_cubugu_at(tatil_satirlarini_at(standartlastir(indirilen[s])))
+            df = tamamlanmamis_cubugu_at(tatil_satirlarini_at(standartlastir(indirilen[s]), s == config.ENDEKS))
             cache.yaz(df, s, FIYAT_KLASORU, dizin)
             sonuc[s] = df
 
     # Temizlik ve elle düzeltmeler okuma anında uygulanır (önbellek ham kalır)
-    return {s: elle_duzeltmeleri_uygula(tatil_satirlarini_at(df), elle_duzeltmeler(s))
+    return {s: elle_duzeltmeleri_uygula(tatil_satirlarini_at(df, s == config.ENDEKS), elle_duzeltmeler(s))
             for s, df in sonuc.items()}
 
 
