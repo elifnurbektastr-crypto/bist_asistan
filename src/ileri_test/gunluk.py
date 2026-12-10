@@ -12,6 +12,7 @@ Kaçırılan günler sonradan doldurulmaz (o tahmin artık 'geleceği bilmeden' 
 """
 
 import argparse
+import os
 import logging
 import subprocess
 import sys
@@ -103,6 +104,21 @@ def excel_guncelle(veri: dict | None = None) -> None:
     yol = excel.excel_uret(kayit.tum_tahminler(), veri, kayit.zinciri_oku(), kayit.dogrula(), bilgi,
                            acilis_kayitlari=kayit.tum_tahminler(tur="acilis"))
     log.info("Excel güncellendi: %s", yol)
+    if os.getenv("GITHUB_ACTIONS") == "true":
+        _excel_commit(yol)
+
+
+def _excel_commit(yol) -> None:
+    """GitHub'da üretilen Excel raporunu da depoya ekler; bilgisayarda `git pull` ile güncel hâli gelir.
+    Asıl kayıt yine CSV + zincir; Excel onlardan üretilen rapordur."""
+    try:
+        subprocess.run(["git", "add", "--", str(yol)], cwd=config.KOK_DIZIN, check=True, capture_output=True)
+        s = subprocess.run(["git", "commit", "-m", "İleri test: Excel raporu güncellendi", "--", str(yol)],
+                           cwd=config.KOK_DIZIN, capture_output=True, text=True, encoding="utf-8")
+        if s.returncode == 0:
+            log.info("Excel raporu commit'lendi.")
+    except (OSError, subprocess.CalledProcessError) as hata:
+        log.warning("Excel commit'lenemedi: %s", hata)
 
 
 def dondur() -> None:

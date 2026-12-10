@@ -27,6 +27,8 @@ Thumbs.db
 
 # İleri test Excel raporu (kayıtlardan yeniden üretilir; asıl kayıt CSV + zincir)
 ileri_test/*.xlsx
+!ileri_test/ileri_test.xlsx
+ileri_test/~$*
 
 # Grafik bileşeni: plotly.js çalışma anında Python paketinden kopyalanır
 app/bilesenler/grafik/plotly.min.js
