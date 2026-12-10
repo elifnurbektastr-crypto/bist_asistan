@@ -18,6 +18,7 @@ from openpyxl.utils import get_column_letter
 from src import config
 from src.data import dividends
 from src.features.indicators import rsi
+from src.ileri_test import haftalik as haftalik_mod
 from src.ileri_test import sonuc as sonuc_mod
 from src.ileri_test.kayit import IT_DIZINI
 
@@ -113,6 +114,7 @@ def excel_uret(tahminler: pd.DataFrame, veri: dict[str, pd.DataFrame], zincir: p
         "Gözlemler": sonuc_mod.gozlemler(acilis_kayitlari, tahminler, veri),
         "Hisse Özeti": h_ozet.reset_index() if len(h_ozet) else h_ozet,
         "Hisse Kartı (genel bilgi)": hisse_bilgileri(veri, h_ozet).reset_index(),
+        "Haftalık İsabet": haftalik_mod.oku(),
         "Günlük": sonuc_mod.gunluk_ozet(sonuc).reset_index() if len(sonuc) else pd.DataFrame(),
         "Bütünlük": zincir,
     }
@@ -136,6 +138,11 @@ def excel_uret(tahminler: pd.DataFrame, veri: dict[str, pd.DataFrame], zincir: p
             tablo.to_excel(yazici, sheet_name=ad, index=False)
         for ws in yazici.book.worksheets:
             _bicimlendir(ws, sifre)
+        hws = yazici.book["Haftalık İsabet"]
+        for sutun in hws.iter_cols(min_row=1):
+            if "isabet" in str(sutun[0].value) or "getiri" in str(sutun[0].value):
+                for h in sutun[1:]:
+                    h.number_format = "0.0%"
         ozet_ws = yazici.book["Özet"]
         for satir in ozet_ws.iter_rows(min_row=len(ozet_satirlari) + 3, max_row=len(ozet_satirlari) + 3):
             for h in satir:

@@ -23,7 +23,7 @@ from src import config
 from src.data import cache, fetch
 from src.features.indicators import veri_seti_olustur
 from src import bulut
-from src.ileri_test import acilis, excel, kayit
+from src.ileri_test import acilis, excel, haftalik, kayit
 from src.ileri_test import model as it_model
 from src.models import deney
 
@@ -101,19 +101,24 @@ def excel_guncelle(veri: dict | None = None) -> None:
     except (FileNotFoundError, it_model.ModelDegisti) as hata:
         log.warning("Model bilgisi okunamadı: %s", hata)
         bilgi = None
+    bulutta = os.getenv("GITHUB_ACTIONS") == "true"
+    haftalik_eklendi = bulutta and haftalik.kaydet(veri)
     yol = excel.excel_uret(kayit.tum_tahminler(), veri, kayit.zinciri_oku(), kayit.dogrula(), bilgi,
                            acilis_kayitlari=kayit.tum_tahminler(tur="acilis"))
     log.info("Excel güncellendi: %s", yol)
-    if os.getenv("GITHUB_ACTIONS") == "true":
-        _excel_commit(yol)
+    if haftalik_eklendi:
+        _rapor_commit([haftalik.DOSYA, yol], "İleri test: haftalık isabet kaydı")
+    elif bulutta:
+        _rapor_commit([yol], "İleri test: Excel raporu güncellendi")
 
 
-def _excel_commit(yol) -> None:
-    """GitHub'da üretilen Excel raporunu da depoya ekler; bilgisayarda `git pull` ile güncel hâli gelir.
+def _rapor_commit(yollar: list, mesaj: str) -> None:
+    """GitHub'da üretilen raporları da depoya ekler; bilgisayarda `git pull` ile güncel hâli gelir.
     Asıl kayıt yine CSV + zincir; Excel onlardan üretilen rapordur."""
+    yollar = [str(y) for y in yollar]
     try:
-        subprocess.run(["git", "add", "--", str(yol)], cwd=config.KOK_DIZIN, check=True, capture_output=True)
-        s = subprocess.run(["git", "commit", "-m", "İleri test: Excel raporu güncellendi", "--", str(yol)],
+        subprocess.run(["git", "add", "--", *yollar], cwd=config.KOK_DIZIN, check=True, capture_output=True)
+        s = subprocess.run(["git", "commit", "-m", mesaj, "--", *yollar],
                            cwd=config.KOK_DIZIN, capture_output=True, text=True, encoding="utf-8")
         if s.returncode == 0:
             log.info("Excel raporu commit'lendi.")
