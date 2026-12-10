@@ -21,8 +21,8 @@ on:
       is:
         description: "Çalıştırılacak iş"
         type: choice
-        options: [tahmin, acilis, anlik]
-        default: tahmin
+        options: [otomatik, tahmin, acilis, anlik]
+        default: otomatik
 
 permissions:
   contents: write   # ileri test kayıtlarını commit'leyip göndermek için
@@ -66,21 +66,38 @@ jobs:
               print(f'::notice::{ad}: ' + (f'var ({len(v)} karakter{ek})' if v else 'YOK'))
           "
 
+      # İş, tetikleyen zamanlamaya göre DEĞİL o anki İstanbul saatine göre seçilir: GitHub işleri
+      # saatlerce geç başlatabildiği için gece yedeği gündüz başlayabiliyor. Böylece hangi deneme
+      # ne zaman başlarsa başlasın o saatte yapılması gereken işi yapar.
+      #   hafta içi 10:00-18:15 -> gün içi veri; o günün açılış kaydı yoksa açılış da
+      #   diğer saatler         -> tahmin (zaten kayıtlıysa ya da süresi dolduysa hiçbir şey yapmaz)
       - name: Hangi iş?
         id: is
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            echo "ad=${{ inputs.is }}" >> "$GITHUB_OUTPUT"
-          elif [ "${{ github.event.schedule }}" = "45 7 * * 1-5" ] || [ "${{ github.event.schedule }}" = "30 9 * * 1-5" ]; then
-            echo "ad=acilis" >> "$GITHUB_OUTPUT"
-          elif [ "${{ github.event.schedule }}" = "*/15 7-15 * * 1-5" ]; then
-            echo "ad=anlik" >> "$GITHUB_OUTPUT"
-          else
-            echo "ad=tahmin" >> "$GITHUB_OUTPUT"
+          secim="${{ inputs.is }}"
+          gun=$(TZ=Europe/Istanbul date +%u)
+          saat=$(TZ=Europe/Istanbul date +%H%M)
+          bugun=$(TZ=Europe/Istanbul date +%F)
+          if [ -z "$secim" ] || [ "$secim" = "otomatik" ]; then
+            if [ "$gun" -le 5 ] && [ "$saat" -ge 1000 ] && [ "$saat" -le 1815 ]; then
+              secim=anlik
+            else
+              secim=tahmin
+            fi
           fi
+          acilis=hayir
+          if [ "$secim" = "acilis" ]; then
+            acilis=evet; secim=anlik
+          elif [ "$secim" = "anlik" ] && [ "$gun" -le 5 ] && [ "$saat" -ge 1000 ] && [ "$saat" -le 1815 ] \
+               && [ ! -f "ileri_test/acilislar/$bugun.csv" ]; then
+            acilis=evet
+          fi
+          echo "İstanbul $bugun $saat · iş: $secim · açılış kaydı: $acilis"
+          echo "ad=$secim" >> "$GITHUB_OUTPUT"
+          echo "acilis=$acilis" >> "$GITHUB_OUTPUT"
 
       - name: Veriyi buluttan al
-        if: steps.is.outputs.ad != 'anlik'
+        if: steps.is.outputs.ad != 'anlik' || steps.is.outputs.acilis == 'evet'
         run: python -m src.bulut --indir
 
       - name: Gün içi veriyi al ve yükle (sadece küçük 'anlik' dosyaları)
@@ -88,7 +105,7 @@ jobs:
         run: python -m src.data.anlik --kaydet || echo "Gün içi veri bu denemede alınamadı."
 
       - name: Açılış fiyatlarını kaydet
-        if: steps.is.outputs.ad == 'acilis'
+        if: steps.is.outputs.acilis == 'evet'
         run: python -m src.ileri_test.gunluk --acilis || echo "Açılış kaydı bu denemede yapılamadı; yedek deneme var."
 
       - name: Veriyi güncelle, tahmin et, kaydet, yayınla
@@ -96,7 +113,7 @@ jobs:
         run: python -m src.ileri_test.gunluk || echo "Tahmin bu denemede yapılamadı; yedek deneme var."
 
       - name: Kayıt bütünlüğü
-        if: steps.is.outputs.ad != 'anlik'
+        if: steps.is.outputs.ad != 'anlik' || steps.is.outputs.acilis == 'evet'
         run: python -m src.ileri_test.gunluk --dogrula
 
       - name: Günlük kaydı
