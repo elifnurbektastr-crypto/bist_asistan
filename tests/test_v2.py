@@ -72,17 +72,3 @@ def test_model_degisirse_tahmin_yok(donmus, tmp_path):
         f.write(b"x")
     with pytest.raises(ModelDegisti):
         v2.yukle(d)
-
-
-def test_karsilastirma_yalniz_ortak_gunler():
-    veri = {f"H{i}.IS": fiyat(tohum=i) for i in range(6)}
-    g = veri["H0.IS"].index
-    def t(gunler, tohum):
-        rng = np.random.default_rng(tohum)
-        return pd.concat([pd.DataFrame({"kod": [f"H{i}" for i in range(6)], "yukselis_olasiligi": rng.random(6), "sinyal": "güçlü al",
-                                        "kapanis": 1.0, "tahmin_tarihi": x}) for x in gunler], ignore_index=True)
-    k = v2.karsilastir(t([g[100], g[101], g[-2]], 1), t([g[101], g[-2]], 2), veri)
-    assert k["tahmin_gunu"].tolist() == ["TOPLAM", f"{g[-2]:%Y-%m-%d}", f"{g[101]:%Y-%m-%d}"]
-    assert k["durum"].tolist() == ["1 gün tamamlandı", "bekliyor", "tamamlandı"]
-    assert np.isnan(k.loc[1, "v1_isabet"]) and k.loc[0, "hisse"] == 6
-    assert v2.karsilastir(t([g[100]], 1), pd.DataFrame(), veri).empty

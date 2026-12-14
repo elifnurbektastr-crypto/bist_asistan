@@ -20,7 +20,7 @@ from src import config
 from src.data import cache
 from src.features.indicators import HISSE_OZELLIKLERI, veri_seti_olustur
 from src.features.mum import MUM_OZELLIKLERI, mum_ozellikleri
-from src.ileri_test import kayit, sonuc
+from src.ileri_test import kayit
 from src.ileri_test.model import SURUM_DOSYASI as V1_SURUM, ModelDegisti
 from src.models import predict, train
 
@@ -45,39 +45,42 @@ def tablo_olustur(veri: dict[str, pd.DataFrame], endeks, kur, makro) -> pd.DataF
     return veri_seti_olustur(veri, endeks, kur, makro).join(mum.swaplevel())
 
 
-def dondur(tablo: pd.DataFrame, son_egitim_gunu: str, dizin: Path = DIZIN) -> dict:
+def dondur(tablo: pd.DataFrame, son_egitim_gunu: str, dizin: Path = DIZIN, surum: str = "v2", ozellikler: list[str] = OZELLIKLER,
+           model_adi: str = "lightgbm_ince_ayar + mum", ilk_egitim_gunu: str | None = None) -> dict:
     """v1'in eğitim döneminin aynısıyla eğitir ve parmak izini yazar. Zaten dondurulmuşsa hata verir."""
     surum_dosyasi = dizin / "model_surumu.json"
     if surum_dosyasi.exists():
-        raise FileExistsError(f"v2 zaten dondurulmuş: {surum_dosyasi}")
+        raise FileExistsError(f"{surum} zaten dondurulmuş: {surum_dosyasi}")
     tarih = tablo.index.get_level_values("tarih")
     egitim = tablo[tablo["hedef_yon"].notna() & tablo["getiri_60"].notna() & (tarih <= pd.Timestamp(son_egitim_gunu))]
-    with _ozellik_seti(OZELLIKLER):
+    if ilk_egitim_gunu:
+        egitim = egitim[egitim.index.get_level_values("tarih") >= pd.Timestamp(ilk_egitim_gunu)]
+    with _ozellik_seti(ozellikler):
         ortak, ozel = train.ince_ayar_modelleri(egitim, "hedef_yon")
-    yol = dizin / "model" / "model_v2.joblib"
+    yol = dizin / "model" / f"model_{surum}.joblib"
     yol.parent.mkdir(parents=True, exist_ok=True)
-    joblib.dump({"ortak": ortak, "ozel": ozel, "ozellikler": OZELLIKLER}, yol, compress=3)
-    bilgi = {"surum": "v2", "model": "lightgbm_ince_ayar + mum", "dosya": yol.name, "sha256": kayit.dosya_hash(yol),
+    joblib.dump({"ortak": ortak, "ozel": ozel, "ozellikler": ozellikler}, yol, compress=3)
+    bilgi = {"surum": surum, "model": model_adi, "dosya": yol.name, "sha256": kayit.dosya_hash(yol),
              "egitim_son_tarih": str(egitim.index.get_level_values("tarih").max().date()), "egitim_satir": len(egitim),
-             "hisseye_ozel_model": len(ozel), "ozellikler": OZELLIKLER, "guclu_sinyal_esigi": predict.GUVEN_ESIGI,
+             "hisseye_ozel_model": len(ozel), "ozellikler": ozellikler, "guclu_sinyal_esigi": predict.GUVEN_ESIGI,
              "olusturma": pd.Timestamp.now(tz=config.SAAT_DILIMI).isoformat(timespec="seconds")}
     surum_dosyasi.write_text(json.dumps(bilgi, ensure_ascii=False, indent=2), encoding="utf-8")
     return bilgi
 
 
-def yukle(dizin: Path = DIZIN) -> tuple[dict, dict]:
+def yukle(dizin: Path = DIZIN, ozellikler: list[str] = OZELLIKLER) -> tuple[dict, dict]:
     bilgi = json.loads((dizin / "model_surumu.json").read_text(encoding="utf-8"))
     yol = dizin / "model" / bilgi["dosya"]
     if kayit.dosya_hash(yol) != bilgi["sha256"]:
-        raise ModelDegisti(f"{yol} değişmiş; v2 ileri testi bu modelle devam edemez.")
+        raise ModelDegisti(f"{yol} değişmiş; ileri test bu modelle devam edemez.")
     model = joblib.load(yol)
-    if model["ozellikler"] != OZELLIKLER:
-        raise ModelDegisti("Koddaki özellik listesi dondurulmuş v2 modelininkinden farklı.")
+    if model["ozellikler"] != ozellikler:
+        raise ModelDegisti(f"Koddaki özellik listesi dondurulmuş {bilgi['surum']} modelininkinden farklı.")
     return model, bilgi
 
 
 def tahmin_uret(model: dict, bilgi: dict, gun: pd.DataFrame, kapanis: pd.Series) -> pd.DataFrame:
-    with _ozellik_seti(OZELLIKLER):
+    with _ozellik_seti(model["ozellikler"]):
         olasilik = train.ince_ayar_tahmin(model["ortak"], model["ozel"], gun)
     kodlar = gun.index.get_level_values("kod")
     return pd.DataFrame({
@@ -108,43 +111,6 @@ def tahminler(dizin: Path = DIZIN) -> pd.DataFrame:
 
 def dogrula(dizin: Path = DIZIN) -> list[str]:
     return [f"[v2] {s}" for s in kayit.dogrula(dizin, turler=("tahmin",))]
-
-
-def _gunluk_auc(g: pd.DataFrame) -> float:
-    """O gün, yükselen bir hisseye düşenden yüksek olasılık verme oranı (0,5 = yazı tura)."""
-    yukselen = g["gercek_yon"] == 1
-    p, n = yukselen.sum(), (~yukselen).sum()
-    return (g["yukselis_olasiligi"].rank()[yukselen].sum() - p * (p + 1) / 2) / (p * n) if p and n else np.nan
-
-
-def karsilastir(v1_t: pd.DataFrame, v2_t: pd.DataFrame | None, veri: dict[str, pd.DataFrame]) -> pd.DataFrame:
-    """İki modelin, ikisinin de tahmin ettiği gün-hisselerde karşılaştırması: ilk satır toplam, altında günler."""
-    sutunlar = ["tahmin_gunu", "durum", "hisse", "v1_isabet", "v2_isabet", "hep_yukselir_isabet", "v1_siralama_gucu", "v2_siralama_gucu",
-                "v1_guclu_al_sayisi", "v2_guclu_al_sayisi", "v1_guclu_al_getiri", "v2_guclu_al_getiri"]
-    if v2_t is None or v2_t.empty or v1_t.empty:
-        return pd.DataFrame(columns=sutunlar)
-    anahtar = ["tahmin_tarihi", "kod"]
-    ortak = v1_t[anahtar].merge(v2_t[anahtar])
-    s = {ad: sonuc.sonuclari_hesapla(t.merge(ortak), veri).sort_values(anahtar) for ad, t in (("v1", v1_t), ("v2", v2_t))}
-
-    def satir(ad, durum, maske):
-        g = {m: t[maske(t)] for m, t in s.items()}
-        r = {"tahmin_gunu": ad, "durum": durum, "hisse": len(g["v1"]), "hep_yukselir_isabet": g["v1"]["gercek_yon"].mean()}
-        for m, t in g.items():
-            guclu = t[t["sinyal"] == "güçlü al"]
-            r |= {f"{m}_isabet": t["model_dogru"].mean(), f"{m}_guclu_al_sayisi": len(guclu), f"{m}_guclu_al_getiri": guclu["gerceklesen_getiri"].mean(),
-                  f"{m}_siralama_gucu": np.nanmean(a) if (a := [_gunluk_auc(x) for _, x in t.groupby("tahmin_tarihi")]) and not np.isnan(a).all() else np.nan}
-        return r
-
-    tamam = s["v1"].groupby("tahmin_tarihi")["durum"].agg(lambda x: (x == "tamamlandı").all())
-    bitti = tamam.index[tamam]
-    satirlar = [satir("TOPLAM", f"{len(bitti)} gün tamamlandı", lambda t: t["tahmin_tarihi"].isin(bitti))] if len(bitti) else []
-    satirlar += [satir(f"{g:%Y-%m-%d}", "tamamlandı" if tamam[g] else "bekliyor", lambda t, g=g: t["tahmin_tarihi"] == g)
-                 for g in sorted(tamam.index, reverse=True)]
-    for r in satirlar:
-        if r["durum"] == "bekliyor":   # bir kısmı sonuçlanmış gün yanıltıcı olur
-            r.update({k: np.nan for k in r if k.endswith(("isabet", "gucu", "getiri"))})
-    return pd.DataFrame(satirlar)[sutunlar]
 
 
 def main() -> None:

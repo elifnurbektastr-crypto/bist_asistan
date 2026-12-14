@@ -108,13 +108,20 @@ jobs:
         if: steps.is.outputs.acilis == 'evet'
         run: python -m src.ileri_test.gunluk --acilis || echo "Açılış kaydı bu denemede yapılamadı; yedek deneme var."
 
+      # v3 modeli 19:35'e kadarki haberleri kullanır: tahminden hemen önce alınır. Hata olursa v1 ve v2 etkilenmez.
+      - name: KAP haberleri (tahminden önce)
+        if: steps.is.outputs.ad == 'tahmin'
+        timeout-minutes: 6
+        continue-on-error: true
+        run: python -m src.data.kap --kaydet --tahmin-oncesi || echo "::warning::KAP haberleri tahminden önce alınamadı; v3 sonraki denemeye kalır."
+
       - name: Veriyi güncelle, tahmin et, kaydet, yayınla
         if: steps.is.outputs.ad == 'tahmin'
         run: python -m src.ileri_test.gunluk || echo "Tahmin bu denemede yapılamadı; yedek deneme var."
 
-      # KAP haberleri: tahmin ve açılış kaydından SONRA çalışır; hata ya da gecikme onları etkilemez
+      # KAP haberleri (gün içi): açılış kaydından SONRA çalışır; hata ya da gecikme onu etkilemez
       - name: KAP haberlerini topla
-        if: always() && steps.is.outcome == 'success'
+        if: always() && steps.is.outputs.ad == 'anlik'
         timeout-minutes: 4
         continue-on-error: true
         run: python -m src.data.kap --kaydet || echo "::warning::KAP haberleri bu denemede alınamadı; sonraki çalışma tamamlar."

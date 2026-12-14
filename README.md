@@ -90,6 +90,7 @@ bist_asistan/
 │   ├── acilis_zincir.csv   # açılış kayıtlarının parmak izi zinciri
 │   ├── model_surumu.json   # dondurulmuş modelin parmak izi
 │   ├── v2/                 # mumlu v2 modeli: kendi modeli, tahminleri ve parmak izi zinciri
+│   ├── v3/                 # mum + formasyon + haber modeli; haber_gecmisi.csv: canlı toplama öncesi kural etiketleri
 │   └── ileri_test.xlsx     # korumalı Excel raporu (kayıtlardan üretilir, git dışında)
 ├── notebooks/
 │   └── 01_kesif.ipynb      # keşifsel veri analizi
@@ -151,9 +152,10 @@ Backtest geçmişe bakar; ileri test ise modeli **gerçek zamanlı** sınar: tah
 - **Değiştirilemezlik:** Günlük tahmin dosyaları SHA-256 parmak iziyle birbirine zincirlenir ve git'e commit'lenir. Tek bir sayı değişse `python -m src.ileri_test.gunluk --dogrula` hangi günde olduğunu söyler.
 - **Süre kuralı:** Bir günün tahmini en geç ertesi seans açılışına (09:55) kadar yapılabilir; kaçırılan günler sonradan doldurulmaz.
 - **Sonuçlar:** 5 iş günü dolunca gerçekleşen getiri hesaplanır ve walk-forward beklentisiyle karşılaştırılır.
-- **Excel (`ileri_test/ileri_test.xlsx`, korumalı):** Özet · Tahminler · Gözlemler (sabah açılış / akşam kapanış) · Hisse Özeti · Hisse Kartı (genel bilgi) · Haftalık İsabet · v1 - v2 · Günlük · Bütünlük.
+- **Excel (`ileri_test/ileri_test.xlsx`, korumalı):** Özet · Tahminler · Gözlemler (sabah açılış / akşam kapanış) · Hisse Özeti · Hisse Kartı (genel bilgi) · Haftalık İsabet · Model karşılaştırma · Günlük · Bütünlük.
 - **v2 (2026-12-14'ten itibaren):** v1'in yanında, 18 mum özelliği eklenmiş ikinci model çalışır. Mimari, ayarlar ve eğitim dönemi v1 ile aynıdır; iki modelin farkı mumların katkısını ölçer.
-- **KAP haberleri:** Aynı görev BIST 100 bildirimlerini toplar; kâr payı, finansal rapor, ihale, sermaye artırımı ve kredi notu bildirimlerini kuralla etiketler. Tahmin modelleri haberleri kullanmaz.
+- **KAP haberleri:** Aynı görev BIST 100 bildirimlerini toplar; kâr payı, finansal rapor, ihale, sermaye artırımı ve kredi notu bildirimlerini kuralla etiketler. v1 ve v2 haberleri kullanmaz.
+- **v3 (2026-12-14'ten itibaren):** v2 + grafik formasyonları + kuralla etiketlenen KAP haberleri (19:35'e kadar yayımlananlar). Haber arşivi 2020'de başladığı için eğitimi 2020-04'ten başlar. Haberler eksiksiz toplanmadan tahmin yapmaz.
 
 ### 3. Backtest motoru
 - `pandas` ile **kendimiz yazıyoruz** (hazır kütüphane yerine). Böylece mülakatta her satırı açıklayabiliriz.

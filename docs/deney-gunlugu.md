@@ -48,3 +48,17 @@ ML modelinde yapılan her iyileştirme denemesi buraya kaydedilir. Başarısız 
 | 13 | KAP haber etiketleri (2021-2026) | +0,08 [−0,26; +0,43] | ❌ Modele eklenmedi |
 
 **Not:** Deney 12 birkaç varyanttan biriydi ve ana ölçü değildi. Etki çok küçük olduğu için ileri testin bunu istatistiksel olarak doğrulaması yıllar sürer; ileri test esas olarak belirgin bir bozulma olup olmadığını gösterir.
+
+## v3: mum + formasyon + haber ileri teste alındı (2026-12-14)
+
+Geçmiş testte (2021-2026, 3 tohum) belirgin katkı görülmedi; canlı sonucun görülmesi için yine de v1 ve v2'nin yanında çalıştırılıyor.
+
+| | v1 | v2 (mum) | v3 (mum + formasyon + haber) |
+|---|---|---|---|
+| Günlük AUC ×100 | 51,96 | 52,25 | 52,18 |
+| Doğruluk | %52,7 | %52,7 | %51,9 |
+| p > 0,60 payı / isabeti | %15 / %58,0 | %14 / %58,4 | %35 / %54,5 |
+
+v3 − v1: +0,22 [−0,55; +1,04]. v3 − v2: −0,07 [−0,84; +0,72]. v3'ün eğitimi 2020-04'ten başladığı için "güçlü al" eşiğini çok daha sık aşar; güçlü al sayıları modeller arasında doğrudan karşılaştırılmaz, ana ölçü **sıralama gücüdür** (günlük AUC).
+
+**İleri test kuralı (sonuç görülmeden yazıldı):** İlk bakış, ilk 5 tahmin gününün sonucu dolunca (en erken 28.12.2026). Bu bakış yalnız sistemin düzgün çalıştığını ve büyük bir bozulma olmadığını kontrol eder; model seçimi için yeterli değildir.

@@ -147,7 +147,7 @@ def test_excel_uretilir_ve_korumali(tmp_path, kucuk_tablo):
                            yol=tmp_path / "it.xlsx")
     kitap = load_workbook(yol)
     assert kitap.sheetnames == ["Özet", "Tahminler", "Gözlemler", "Hisse Özeti",
-                                "Hisse Kartı (genel bilgi)", "Haftalık İsabet", "v1 - v2", "Günlük", "Bütünlük"]
+                                "Hisse Kartı (genel bilgi)", "Haftalık İsabet", "Model karşılaştırma", "Günlük", "Bütünlük"]
     assert all(ws.protection.sheet for ws in kitap.worksheets)
     assert kitap["Özet"]["B3"].value.startswith("✓")   # Kayıt bütünlüğü satırı
 

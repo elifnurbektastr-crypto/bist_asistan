@@ -30,6 +30,6 @@ def goster() -> None:
         "Zaman": st.column_config.DatetimeColumn(format="DD.MM.YYYY HH:mm"),
         "Özet": st.column_config.TextColumn(width="large"), "KAP": st.column_config.LinkColumn(display_text="Aç ↗")})
     st.caption("Kaynak: KAP (kap.org.tr). Etiket; kâr payı, finansal rapor, ihale, sermaye artırımı ve kredi notu bildirimlerinde otomatik "
-               "kurallarla verilir, hatalı olabilir. Serbest metinli haberler etiketsizdir. Model tahminleri bu etiketleri kullanmaz. "
+               "kurallarla verilir, hatalı olabilir. Serbest metinli haberler etiketsizdir. Etiketleri yalnız deneme aşamasındaki v3 modeli kullanır. "
                "Yatırım tavsiyesi değildir.")
     ortak.geri_bildirim("KAP Haberleri")
