@@ -35,3 +35,16 @@ ML modelinde yapılan her iyileştirme denemesi buraya kaydedilir. Başarısız 
 | 9 | Nakit faizi | ML 0,60 zamanın %44'ünde nakitte; faiz olmadan yıllık %19,3 | ⚠️ Seçici eşiğin görünen getirisinin büyük kısmı faiz |
 
 **Ders:** Deney 4'teki "güçlü sinyalde ort. 5g getiri %1,43, ortalama %1,01" sonucu, farklı günlerin hisseleri havuzlanarak hesaplandı. Bu fark büyük ölçüde zamanlamadan (piyasanın genel olarak yükseldiği günler) geliyor; aynı gün içinde hisse seçimi (portföyün yaptığı iş) için bir avantaj sağlamıyor. Bundan sonra model değerlendirmesinde **gün içi sıralama metrikleri** (ör. günlük ilk-son dilim farkı, günlük AUC ortalaması) ana metrik olmalı.
+
+## Mum ve formasyon özellikleri, v2 (2026-12-14)
+
+Ölçütler sonuç görülmeden yazıldı. Ana ölçü: günlük AUC farkı (×100), 81 hisse, 2019-2026, 5 tohum, %95 blok bootstrap.
+
+| # | Ne test edildi? | Sonuç | Hüküm |
+|---|---|---|---|
+| 10 | 18 mum + 10 grafik formasyonu özelliği birlikte (ana ölçü) | +0,14 [−0,18; +0,47] | ❌ Ölçüt sağlanmadı |
+| 11 | Yalnız formasyonlar (ikili dip/tepe, OBO, üçgen, bayrak, destek/direnç) | −0,10 [−0,41; +0,21] | ❌ Katkı yok |
+| 12 | Yalnız mumlar (keşif) | +0,25 [+0,06; +0,44]; kendi plasebosuna göre +0,30 [+0,09; +0,51]; doğruluk %52,2, değişmedi | ➖ Küçük sıralama katkısı; v2 olarak ileri teste alındı |
+| 13 | KAP haber etiketleri (2021-2026) | +0,08 [−0,26; +0,43] | ❌ Modele eklenmedi |
+
+**Not:** Deney 12 birkaç varyanttan biriydi ve ana ölçü değildi. Etki çok küçük olduğu için ileri testin bunu istatistiksel olarak doğrulaması yıllar sürer; ileri test esas olarak belirgin bir bozulma olup olmadığını gösterir.

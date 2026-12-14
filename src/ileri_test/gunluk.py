@@ -23,7 +23,7 @@ from src import config
 from src.data import cache, fetch
 from src.features.indicators import veri_seti_olustur
 from src import bulut
-from src.ileri_test import acilis, excel, haftalik, kayit
+from src.ileri_test import acilis, excel, haftalik, kayit, v2
 from src.ileri_test import model as it_model
 from src.models import deney
 
@@ -51,7 +51,8 @@ def _veriyi_ayir(veri: dict) -> tuple[dict, pd.DataFrame, pd.DataFrame | None]:
 def git_commit(tarih: str, tur: str = "tahminleri") -> None:
     """Sadece ileri test kayıtlarını commit'ler (başka değişikliklere dokunmaz)."""
     yollar = [p for p in ["ileri_test/tahminler", "ileri_test/zincir.csv", "ileri_test/acilislar",
-                          "ileri_test/acilis_zincir.csv", "ileri_test/model_surumu.json"]
+                          "ileri_test/acilis_zincir.csv", "ileri_test/model_surumu.json",
+                          "ileri_test/v2/tahminler", "ileri_test/v2/zincir.csv"]
               if (config.KOK_DIZIN / p).exists()]
     try:
         subprocess.run(["git", "pull", "--rebase", "--autostash", "origin", "main"], cwd=config.KOK_DIZIN,
@@ -103,8 +104,9 @@ def excel_guncelle(veri: dict | None = None) -> None:
         bilgi = None
     bulutta = os.getenv("GITHUB_ACTIONS") == "true"
     haftalik_eklendi = bulutta and haftalik.kaydet(veri)
-    yol = excel.excel_uret(kayit.tum_tahminler(), veri, kayit.zinciri_oku(), kayit.dogrula(), bilgi,
-                           acilis_kayitlari=kayit.tum_tahminler(tur="acilis"))
+    yol = excel.excel_uret(kayit.tum_tahminler(), veri, kayit.zinciri_oku(), kayit.dogrula() + v2.dogrula(), bilgi,
+                           acilis_kayitlari=kayit.tum_tahminler(tur="acilis"),
+                           v2_tahminleri=v2.tahminler())
     log.info("Excel güncellendi: %s", yol)
     if haftalik_eklendi:
         _rapor_commit([haftalik.DOSYA, yol], "İleri test: haftalık isabet kaydı")
@@ -147,6 +149,17 @@ def git_cek() -> None:
         log.warning("git pull çalıştırılamadı: %s", hata)
 
 
+def v2_kaydet(guncel: dict, endeks: pd.DataFrame, kur: pd.DataFrame | None, tarih: pd.Timestamp) -> None:
+    """Mumlu v2 modelinin aynı günkü tahmini, kendi zincirine. v2'deki hiçbir hata v1 kaydını etkilemez."""
+    try:
+        yol = v2.gunluk_kaydet(guncel, endeks, kur, tarih)
+        if yol:
+            log.info("%s: v2 tahmini de kaydedildi.", tarih.date())
+            git_commit(tarih.strftime("%Y-%m-%d"), "v2 tahminleri")
+    except Exception:
+        log.exception("v2 tahmini kaydedilemedi; v1 etkilenmedi.")
+
+
 def gunluk() -> int:
     """Günlük akış. Dönüş: 0 başarılı/yapacak iş yok, 1 tekrar denenmeli."""
     git_cek()
@@ -167,6 +180,7 @@ def gunluk() -> int:
     zincir = kayit.zinciri_oku()
     if len(zincir) and zincir["tarih"].iloc[-1] >= tarih.strftime("%Y-%m-%d"):
         log.info("%s tahmini zaten kayıtlı; yeni işlem günü yok.", tarih.date())
+        v2_kaydet(guncel, endeks, kur, tarih)   # v2 önceki denemede kaydedilemediyse
         excel_guncelle(veri)
         yayinla()   # tahmin olmasa da güncellenen veri siteye gitsin
         return 0
@@ -188,6 +202,7 @@ def gunluk() -> int:
              tarih.date(), len(tahmin), yol.name,
              ", ".join(tahmin.loc[tahmin["sinyal"] == "güçlü al", "kod"]) or "yok", eski or "yok")
     git_commit(tarih.strftime("%Y-%m-%d"))
+    v2_kaydet(guncel, endeks, kur, tarih)
     excel_guncelle(veri)
     yayinla()
     return 0
@@ -206,7 +221,7 @@ def main() -> None:
     if arg.dondur:
         dondur()
     elif arg.dogrula:
-        sorunlar = kayit.dogrula()
+        sorunlar = kayit.dogrula() + v2.dogrula()
         print("✓ Kayıtlar sağlam." if not sorunlar else "✗ SORUNLAR:\n  " + "\n  ".join(sorunlar))
         sys.exit(1 if sorunlar else 0)
     elif arg.excel:

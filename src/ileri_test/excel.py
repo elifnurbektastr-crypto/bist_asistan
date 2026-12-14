@@ -20,6 +20,7 @@ from src.data import dividends
 from src.features.indicators import rsi
 from src.ileri_test import haftalik as haftalik_mod
 from src.ileri_test import sonuc as sonuc_mod
+from src.ileri_test import v2
 from src.ileri_test.kayit import IT_DIZINI
 
 log = logging.getLogger(__name__)
@@ -81,7 +82,8 @@ def _bicimlendir(ws, sifre: str | None) -> None:
 
 def excel_uret(tahminler: pd.DataFrame, veri: dict[str, pd.DataFrame], zincir: pd.DataFrame,
                sorunlar: list[str], model_bilgi: dict | None, yol: Path = EXCEL_YOLU,
-               acilis_kayitlari: pd.DataFrame | None = None) -> Path:
+               acilis_kayitlari: pd.DataFrame | None = None,
+               v2_tahminleri: pd.DataFrame | None = None) -> Path:
     """Tüm sayfaları yazar. Dosya Excel'de açıksa yan dosyaya yazar."""
     load_dotenv(config.KOK_DIZIN / ".env")
     sifre = os.getenv("IT_EXCEL_SIFRE") or None
@@ -115,6 +117,7 @@ def excel_uret(tahminler: pd.DataFrame, veri: dict[str, pd.DataFrame], zincir: p
         "Hisse Özeti": h_ozet.reset_index() if len(h_ozet) else h_ozet,
         "Hisse Kartı (genel bilgi)": hisse_bilgileri(veri, h_ozet).reset_index(),
         "Haftalık İsabet": haftalik_mod.oku(),
+        "v1 - v2": v2.karsilastir(tahminler, v2_tahminleri, veri),
         "Günlük": sonuc_mod.gunluk_ozet(sonuc).reset_index() if len(sonuc) else pd.DataFrame(),
         "Bütünlük": zincir,
     }

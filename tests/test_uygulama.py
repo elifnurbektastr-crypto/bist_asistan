@@ -12,7 +12,7 @@ def test_uygulama_hatasiz_acilir():
     at = AppTest.from_file(str(config.KOK_DIZIN / "app" / "streamlit_app.py"), default_timeout=120)
     at.run()
     assert not at.exception, [e.value for e in at.exception]
-    assert len(at.tabs) == 5
+    assert len(at.tabs) == 6
     metinler = " ".join(m.value for m in at.markdown)
     assert "filtreye uyuyor" in metinler          # temettü sekmesi
     assert at.metric, "analiz metrikleri görünmeli"
@@ -65,5 +65,5 @@ def test_sinyaller_sekmesi_sadece_ayar_acikken(monkeypatch):
     at.run()
     assert not at.exception, [e.value for e in at.exception]
     etiketler = [t.label for t in at.tabs]
-    assert len(etiketler) == 6 and any("Sinyaller" in e for e in etiketler)
+    assert len(etiketler) == 7 and any("Sinyaller" in e for e in etiketler)
     assert any("sinyaller" in m.value.lower() for m in at.markdown)
