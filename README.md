@@ -1,5 +1,10 @@
 # 📈 BIST Yatırım Araştırma Asistanı
 
+[![Testler](https://github.com/elifnurbektastr-crypto/bist_asistan/actions/workflows/testler.yml/badge.svg)](https://github.com/elifnurbektastr-crypto/bist_asistan/actions/workflows/testler.yml)
+[![Günlük ileri test](https://github.com/elifnurbektastr-crypto/bist_asistan/actions/workflows/gunluk.yml/badge.svg)](https://github.com/elifnurbektastr-crypto/bist_asistan/actions/workflows/gunluk.yml)
+
+> **English summary.** A research assistant for Borsa Istanbul (BIST 100) stocks: data pipeline, 5-day direction models, a hand-written backtest engine, dividend analysis and a free charting tool in one Streamlit app. The focus is honest evaluation. Models are tested walk-forward (2019–2026) against simple baselines, and three frozen models make live predictions every trading day on GitHub Actions. Each prediction is recorded before the next session opens and locked in a SHA-256 hash chain; missed days are never backfilled. Result so far: the direction model does **not** beat the "always up" baseline (52.3% vs 54.4%) or an equal-weight portfolio, while the volatility model beats its baseline every year. Educational project, not investment advice.
+
 BIST hisseleri için **veri analizi**, **makine öğrenmesi tahmini**, **strateji backtest'i**, **temettü analizi** ve **ücretsiz bir grafik/çizim aracını** tek bir uygulamada birleştiren bir araştırma asistanı.
 
 Kullanıcı bir hisse seçer ve şu sorulara cevap bulur:
@@ -10,6 +15,56 @@ Kullanıcı bir hisse seçer ve şu sorulara cevap bulur:
 > 🤖 *"Makine öğrenmesi modeli gerçekten işe yarıyor mu?"* (Cevap: dürüstçe hayır; ayrıntılar aşağıda.)
 
 > ⚠️ **Yasal uyarı:** Bu proje eğitim ve portföy amaçlıdır. Yatırım tavsiyesi değildir. Gerçek para ile işlem yapmaz.
+
+![Grafik sekmesi: mum grafiği, göstergeler ve çizim araçları](docs/ekran/grafik.png)
+
+---
+
+## 📊 Sonuçlar
+
+Aşağıdaki geçmiş test sonuçlarının hepsi modelin eğitimde görmediği yıllardandır (walk-forward, 2019-2026, 81 hisse).
+
+**Yön tahmini (5 işlem günü):** Model, basit çıtayı geçemedi.
+
+| | Doğruluk | AUC (0,5 = yazı tura) |
+|---|---|---|
+| "Hep yükselir" (çıta) | **%54,4** | – |
+| LightGBM + hisseye ince ayar (v1) | %52,3 | 0,516 |
+| Rastgele | %50,0 | 0,500 |
+
+**Volatilite tahmini (20 gün):** Hata, basit yönteme göre %21 daha düşük; her yıl çıtanın önünde.
+
+**Portföy backtest'i** (2019-01 → 2026-11, işlem başı %0,15 maliyet):
+
+| Portföy | Yıllık getiri (TL) |
+|---|---|
+| Eşit ağırlıklı 81 hisse | **%56,2** |
+| XU100 al-ve-tut (temettü hariç) | %39,0 |
+| Rastgele 10 hisse (20 tekrar ortalaması) | %37,7 |
+| Model portföyü (eşik 0,60) | %34,9 |
+
+Eşit ağırlıklı portföyün üstünlüğünün bir kısmı, listenin bugünkü BIST 100'den seçilmesinden gelir (survivorship bias). Hisse getirileri temettü içerir, XU100 içermez; temettülü endeksle fark model aleyhine daha da açılır.
+
+**Mum, formasyon ve haber eklemek işe yarıyor mu?** (geçmiş test, 2021-2026)
+
+| | v1 | v2: + mumlar | v3: + mum, formasyon, haber |
+|---|---|---|---|
+| Günlük AUC ×100 (50 = yazı tura) | 51,96 | 52,25 | 52,18 |
+| Doğruluk | %52,7 | %52,7 | %51,9 |
+
+Farklar çok küçük. Üç model bu yüzden canlı olarak da yan yana sınanıyor: v1 27.11.2026'dan, v2 ve v3 14.12.2026'dan beri. Güncel canlı sonuçlar `ileri_test/ileri_test.xlsx` dosyasındadır; kesinleşen gün sayısı henüz yorum yapmak için çok az. Bütün deneyler, başarısız olanlar dahil: [docs/deney-gunlugu.md](docs/deney-gunlugu.md).
+
+---
+
+## 🖼️ Ekran görüntüleri
+
+| Hisse analizi | KAP haberleri |
+|---|---|
+| ![Hisse analizi](docs/ekran/analiz.png) | ![KAP haberleri](docs/ekran/haberler.png) |
+| **Backtest** | **Model performansı** |
+| ![Backtest](docs/ekran/backtest.png) | ![Model performansı](docs/ekran/model.png) |
+| **Temettü** | |
+| ![Temettü](docs/ekran/temettu.png) | |
 
 ---
 
@@ -22,7 +77,7 @@ Fintech stajı başvuruları için şu becerileri tek bir projede göstermek:
 | Veri mühendisliği, API kullanımı | Veri katmanı (yfinance, TCMB EVDS) |
 | Makine öğrenmesi ve dürüst model değerlendirme | Tahmin modülü |
 | Finansal analiz, risk metrikleri | Backtest motoru |
-| Ürün geliştirme, kullanıcı ihtiyacı analizi | Ücretsiz grafik/çizim aracı, Streamlit arayüzü ve canlı demo |
+| Ürün geliştirme, kullanıcı ihtiyacı analizi | Ücretsiz grafik/çizim aracı, Streamlit arayüzü |
 
 ---
 
@@ -30,8 +85,8 @@ Fintech stajı başvuruları için şu becerileri tek bir projede göstermek:
 
 ```
 ┌──────────────────────────────────────────────────────────┐      ┌───────────────────────────┐
-│ Kullanıcı arayüzü (Streamlit, internette)               │      │ Admin sayfası (sadece      │
-│ [Grafik] [Analiz] [Temettü] [Backtest] [Model]          │      │ yerel, 127.0.0.1)          │
+│ Kullanıcı arayüzü (Streamlit)                           │      │ Admin sayfası (sadece      │
+│ [Grafik] [Analiz] [KAP] [Temettü] [Backtest] [Model]    │      │ yerel, 127.0.0.1)          │
 └───────────────┬──────────────────────────┬──────────────┘      └─────────────┬─────────────┘
                 │ okur                     │ duyuru / geri bildirim            │ günceller
                 ▼                          ▼                                   ▼
@@ -40,7 +95,7 @@ Fintech stajı başvuruları için şu becerileri tek bir projede göstermek:
  │ Katmanı    │ │ Modülü     │ │ Motoru     │ │ → Supabase)  │ │ parmak izi zinciri, git) │
  └─────┬──────┘ └────────────┘ └────────────┘ └──────────────┘ └──────────────────────────┘
        ▼
- yfinance (BIST, .IS) · TCMB EVDS (kur, enflasyon) · parquet önbellek
+ yfinance (BIST, .IS) · TCMB EVDS (kur, enflasyon) · KAP bildirimleri · parquet önbellek
 ```
 
 ---
@@ -61,9 +116,11 @@ bist_asistan/
 │   │   ├── fetch.py        # yfinance + EVDS veri çekme, ham/düzeltilmiş fiyat
 │   │   ├── cache.py        # parquet ile yerel önbellek
 │   │   ├── quality.py      # veri kalitesi kontrolleri (eksik gün, limit aşımı, bölünme)
+│   │   ├── kap*.py         # KAP bildirimleri: toplama, metin, kural tabanlı etiket
 │   │   ├── dividends.py    # temettü geçmişi, özet, yaklaşanlar, filtreleme
 │   │   └── guncelle.py     # tüm veriyi güncelleyen komut: python -m src.data.guncelle
 │   ├── features/
+│   │   ├── mum.py, formasyon.py, haber.py   # v2 ve v3 özellikleri
 │   │   └── indicators.py   # getiri, volatilite, RSI, MA, makro özellikler
 │   ├── models/
 │   │   ├── train.py        # walk-forward eğitim
@@ -75,10 +132,11 @@ bist_asistan/
 │   │   ├── engine.py       # vektörel backtest motoru (kendi yazdığımız)
 │   │   ├── strategies.py   # al-ve-tut, MA kesişimi, RSI, ML sinyali
 │   │   └── metrics.py      # toplam getiri, CAGR, Sharpe, max drawdown, win rate
+│   └── ileri_test/         # günlük tahmin, açılış kaydı, parmak izi zinciri, Excel, model karşılaştırması
 ├── app/
-│   ├── streamlit_app.py    # kullanıcı arayüzü (internette)
+│   ├── streamlit_app.py    # kullanıcı arayüzü
 │   ├── ortak.py            # veri yükleme, grafik teması, duyuru, geri bildirim
-│   ├── sekmeler/           # grafik.py, analiz.py, temettu.py, backtest.py, model.py
+│   ├── sekmeler/           # grafik, analiz, haberler, temettu, backtest, model, sinyaller (varsayılan kapalı)
 │   ├── bilesenler/grafik/  # özel grafik bileşeni (index.html + grafik.js): çizim araçları, localStorage
 │   └── admin_app.py        # yönetici sayfası (sadece yerel bilgisayarda)
 ├── referans/
@@ -91,7 +149,7 @@ bist_asistan/
 │   ├── model_surumu.json   # dondurulmuş modelin parmak izi
 │   ├── v2/                 # mumlu v2 modeli: kendi modeli, tahminleri ve parmak izi zinciri
 │   ├── v3/                 # mum + formasyon + haber modeli; haber_gecmisi.csv: canlı toplama öncesi kural etiketleri
-│   └── ileri_test.xlsx     # korumalı Excel raporu (kayıtlardan üretilir, git dışında)
+│   └── ileri_test.xlsx     # korumalı Excel raporu (kayıtlardan üretilir)
 ├── notebooks/
 │   └── 01_kesif.ipynb      # keşifsel veri analizi
 ├── data/                   # parquet önbelleği ve çizim JSON'ları (git'e girmez)
@@ -145,8 +203,8 @@ bist_asistan/
 
 ### 2b. İleri test (paper trading)
 Backtest geçmişe bakar; ileri test ise modeli **gerçek zamanlı** sınar: tahmin yapıldığı anda gelecek gerçekten bilinmez.
-- Her iş günü akşamı (Windows Görev Zamanlayıcı, 19:00 + yeniden denemeler) BIST 100 için tahmin üretilir.
-- Her iş günü sabahı (10:30 + yeniden denemeler) 100 hissenin açılış fiyatı ayrı bir parmak izi zinciriyle kaydedilir; bu kayıt sadece o gün seans bitmeden yapılabilir.
+- Her iş günü akşamı (GitHub Actions, 19:35 + yeniden denemeler; bilgisayar kapalıyken de çalışır) BIST 100 için tahmin üretilir.
+- Her iş günü sabahı (seans açıldıktan sonra, yeniden denemelerle) 100 hissenin açılış fiyatı ayrı bir parmak izi zinciriyle kaydedilir; bu kayıt sadece o gün seans bitmeden yapılabilir.
 - **Ara durum:** Her tahmin için girişten sonraki her günün kapanışına göre o ana kadarki getiri izlenir (1. gün … 5. gün); kesin sonuç 5. gün.
 - **Dondurulmuş model:** İleri test boyunca model değişmez; parmak izi git'te, dosya değişirse tahmin üretilmez.
 - **Değiştirilemezlik:** Günlük tahmin dosyaları SHA-256 parmak iziyle birbirine zincirlenir ve git'e commit'lenir. Tek bir sayı değişse `python -m src.ileri_test.gunluk --dogrula` hangi günde olduğunu söyler.
@@ -183,11 +241,11 @@ Piyasadaki popüler grafik platformları, birkaç çizim ve indikatörden sonra 
 - Başka bir platformun adı, logosu veya tasarımı kopyalanmaz. Kendi özgün arayüzümüz olur.
 
 ### 6. Streamlit arayüzü
-- **Sekmeler:** Grafik (çizim araçlı) · Hisse Analizi · Temettü · Backtest (strateji seçimi ve sermaye eğrisi) · Model Performansı
+- **Sekmeler:** Grafik (çizim araçlı) · Hisse Analizi · KAP Haberleri · Temettü · Backtest (strateji seçimi ve sermaye eğrisi) · Model Performansı
 - Kullanıcılar kısa geri bildirim bırakabilir (👍/👎 ve en fazla 200 karakter not), yöneticinin duyuruları sayfanın üstünde görünür.
-- **Güncel model sinyalleri herkese açık sayfada gösterilmez** (yatırım tavsiyesi algısı / SPK düzenlemesi); sadece modelin geçmiş ve ileri test performansı gösterilir. Güncel tahminler yalnızca yerel admin sayfasında.
-- Uygulama internete gitmez: veriyi yerel taraf günceller, uygulama önbellekten okur (Yahoo bulut sunucularını daha sık engelliyor).
-- Streamlit Community Cloud'a ücretsiz deploy edilir ve README'ye demo linki eklenir.
+- **Güncel model sinyalleri uygulamanın herkese açık sayfasında gösterilmez** (yatırım tavsiyesi algısı / SPK düzenlemesi); sadece modelin geçmiş ve ileri test performansı gösterilir. İleri test kayıtları ise sonradan değiştirilmediği denetlenebilsin diye bu depoda açıktır; alım satım önerisi değildir.
+- Geçmiş veriler önbellekten okunur; önbelleği günlük görev günceller. Seans içinde 15 dakika gecikmeli fiyat ayrıca alınır.
+- Herkese açık demo henüz yayında değil.
 
 ### 7. Yönetici (admin) sayfası
 - **Sadece yerel bilgisayarda çalışır, internete açılmaz**; bu yüzden şifre gerekmez. İki katmanlı koruma: sadece `127.0.0.1:8502` adresini dinler ve başlatma betiğinin koyduğu ortam değişkeni yoksa hiçbir şey göstermez.
@@ -204,13 +262,13 @@ Her aşama bitince çalışır durumda olmalı ve ayrı commit'lenmeli.
 - [x] **Aşama 0: Kurulum.** Klasör yapısı, `requirements.txt`, `.gitignore`, `.env.example`, git init
 - [x] **Aşama 1: Veri katmanı.** Veri çekme, önbellek ve testler. Keşif notebook'u.
 - [x] **Aşama 2: Özellikler ve ML.** Walk-forward eğitim, baseline karşılaştırması, sonuç raporu
-- [x] **Aşama 3a: İleri test.** Dondurulmuş model, günlük tahmin, parmak izi zinciri, korumalı Excel, Görev Zamanlayıcı
+- [x] **Aşama 3a: İleri test.** Dondurulmuş model, günlük tahmin, parmak izi zinciri, korumalı Excel, otomatik günlük görev
 - [x] **Aşama 3: Backtest.** Motor, 4 strateji, metrikler, TL/USD karşılaştırması, testler
 - [x] **Aşama 4: Streamlit.** Analiz, Temettü, Backtest ve Model sekmeleri, geri bildirim
 - [x] **Aşama 4a: Admin sayfası.** Elle veri girişi, duyurular, geri bildirimler, veri güncelleme (yerel)
 - [x] **Aşama 4b: Grafik aracı.** Mum grafiği, indikatörler, çizim araçları, çizimleri kaydetme
 - ~~**Aşama 5: LLM ajanı.**~~ Kapsam dışı bırakıldı (ücretsiz model yok, yayında maliyet riski)
-- [ ] **Aşama 6: Cila.** README'ye ekran görüntüleri ve sonuç tabloları, deploy, `docs/mulakat-notlari.md`
+- [ ] **Aşama 6: Cila.** README'ye ekran görüntüleri ve sonuç tabloları (tamam), otomatik testler (tamam), herkese açık demo
 
 ---
 
@@ -231,7 +289,7 @@ Bu projeyi geliştiren kişi bir **YBS öğrencisi** ve projeyi staj mülakatlar
 ## 🚀 Kurulum
 
 ```bash
-git clone <repo-url>
+git clone https://github.com/elifnurbektastr-crypto/bist_asistan.git
 cd bist_asistan
 python -m venv .venv
 .venv\Scripts\activate        # Windows
@@ -239,6 +297,8 @@ pip install -r requirements.txt
 copy .env.example .env        # sonra .env içine kendi anahtarlarını yaz
 streamlit run app/streamlit_app.py
 ```
+
+Testler: `pip install pytest` ve `pytest`. Her gönderimde GitHub Actions'ta da çalışırlar; fiyat verisi isteyen uygulama testleri orada atlanır.
 
 Windows'ta yerel başlatma betikleri: `uygulama_baslat.ps1` (kullanıcı sayfası, 8501) ve `admin_baslat.ps1` (admin, 8502).
 
@@ -249,15 +309,9 @@ EVDS_API_KEY=        # TCMB makro verisi için (opsiyonel)
 
 ---
 
-## 📊 Sonuçlar
-
-*(Aşama 6'da doldurulacak: model performans tablosu, strateji karşılaştırması, ekran görüntüleri ve demo linki.)*
-
----
-
 ## 🛠️ Teknolojiler
 
-Python · pandas · numpy · pyarrow · JavaScript (Plotly.js, Streamlit özel bileşeni) · scikit-learn · LightGBM · yfinance · evds · Plotly · Streamlit · pytest
+Python · pandas · numpy · pyarrow · JavaScript (Plotly.js, Streamlit özel bileşeni) · scikit-learn · LightGBM · yfinance · evds · Plotly · Streamlit · Supabase · GitHub Actions · pytest
 
 ---
 
