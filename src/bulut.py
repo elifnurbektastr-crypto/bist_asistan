@@ -24,7 +24,7 @@ log = logging.getLogger(__name__)
 KOVA = "veri"
 MANIFEST = "manifest.json"
 # Uygulamanın okuduğu klasörler (ham Excel, admin veritabanı ve model dosyası buluta gitmez)
-KLASORLER = ["fiyat", "makro", "model", "backtest", "temettu", "anlik"]
+KLASORLER = ["fiyat", "makro", "model", "backtest", "temettu", "anlik", "kap"]
 
 
 def ayarlar() -> dict:

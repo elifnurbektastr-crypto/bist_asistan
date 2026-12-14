@@ -15,7 +15,7 @@ st.set_page_config(page_title="BIST Araştırma Asistanı", page_icon="📈", la
 
 from app import ortak  # noqa: E402
 from src import bulut  # noqa: E402
-from app.sekmeler import analiz, backtest, grafik, model, sinyaller, temettu  # noqa: E402
+from app.sekmeler import analiz, backtest, grafik, haberler, model, sinyaller, temettu  # noqa: E402
 
 
 def main() -> None:
@@ -25,7 +25,7 @@ def main() -> None:
     ortak.duyurular()
     bulut.ayarlar()   # .env'i yükler (SINYALLER_ACIK gibi ayarlar için)
     ortak.bulut_verisi()
-    sayfalar = [("🕯️ Grafik", grafik), ("🔎 Hisse Analizi", analiz)]
+    sayfalar = [("🕯️ Grafik", grafik), ("🔎 Hisse Analizi", analiz), ("📰 KAP Haberleri", haberler)]
     if sinyaller.sinyaller_acik():   # sadece özel kullanımda (Secrets/.env: SINYALLER_ACIK = "1")
         sayfalar.append(("🎯 Sinyaller", sinyaller))
     sayfalar += [("💰 Temettü", temettu), ("🧪 Backtest", backtest), ("🤖 Model Performansı", model)]

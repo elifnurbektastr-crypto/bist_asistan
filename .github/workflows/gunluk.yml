@@ -112,6 +112,13 @@ jobs:
         if: steps.is.outputs.ad == 'tahmin'
         run: python -m src.ileri_test.gunluk || echo "Tahmin bu denemede yapılamadı; yedek deneme var."
 
+      # KAP haberleri: tahmin ve açılış kaydından SONRA çalışır; hata ya da gecikme onları etkilemez
+      - name: KAP haberlerini topla
+        if: always() && steps.is.outcome == 'success'
+        timeout-minutes: 4
+        continue-on-error: true
+        run: python -m src.data.kap --kaydet || echo "::warning::KAP haberleri bu denemede alınamadı; sonraki çalışma tamamlar."
+
       - name: Kayıt bütünlüğü
         if: steps.is.outputs.ad != 'anlik' || steps.is.outputs.acilis == 'evet'
         run: python -m src.ileri_test.gunluk --dogrula
