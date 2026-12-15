@@ -13,6 +13,7 @@ import hashlib
 import json
 import logging
 import os
+import time
 from pathlib import Path
 
 import pandas as pd
@@ -23,6 +24,7 @@ from src import config
 log = logging.getLogger(__name__)
 KOVA = "veri"
 MANIFEST = "manifest.json"
+DENEME, BEKLEME = 4, 5.0   # anlık ağ kopukluğunda (bağlantı sıfırlandı, zaman aşımı) yeniden deneme
 # Uygulamanın okuduğu klasörler (ham Excel, admin veritabanı ve model dosyası buluta gitmez)
 KLASORLER = ["fiyat", "makro", "model", "backtest", "temettu", "anlik", "kap"]
 
@@ -72,9 +74,27 @@ def farklar(kaynak: dict[str, str], hedef: dict[str, str]) -> tuple[list[str], l
     return aktar, sil
 
 
+def _yeniden_dene(is_, ad: str, deneme: int = DENEME, bekleme: float = BEKLEME, uyu=time.sleep):
+    """Ağ katmanı hatalarında (httpx.TransportError) artan beklemeyle yeniden dener; başka hatayı hemen iletir.
+
+    Supabase ile GitHub arasındaki bağlantı ara sıra 'Connection reset by peer' ile kopuyor;
+    tek dosyadaki bu kopukluk bütün günlük görevi düşürmesin.
+    """
+    import httpx
+
+    for k in range(deneme):
+        try:
+            return is_()
+        except httpx.TransportError as hata:
+            if k == deneme - 1:
+                raise
+            log.warning("%s: %s; %.0f sn sonra yeniden (%d/%d)", ad, type(hata).__name__, bekleme * (k + 1), k + 2, deneme)
+            uyu(bekleme * (k + 1))
+
+
 def _bulut_manifest(kova) -> dict[str, str]:
     try:
-        return json.loads(kova.download(MANIFEST)).get("dosyalar", {})
+        return json.loads(_yeniden_dene(lambda: kova.download(MANIFEST), MANIFEST)).get("dosyalar", {})
     except Exception:   # ilk yükleme: manifest yok
         return {}
 
@@ -91,14 +111,14 @@ def yukle(veri_dizini: Path = config.VERI_DIZINI, klasorler: list[str] | None = 
     aktar, sil = farklar(yerel_kisim, alt_kume(bulut, klasorler))
     yerel = {**{y: h for y, h in bulut.items() if y not in alt_kume(bulut, klasorler)}, **yerel_kisim}
     for yol in aktar:
-        kova.upload(yol, (veri_dizini / yol).read_bytes(),
-                    {"content-type": "application/octet-stream", "upsert": "true"})
+        veri = (veri_dizini / yol).read_bytes()
+        _yeniden_dene(lambda: kova.upload(yol, veri, {"content-type": "application/octet-stream", "upsert": "true"}), yol)
     if sil:
         kova.remove(sil)
     icerik = {"guncelleme": pd.Timestamp.now(tz=config.SAAT_DILIMI).isoformat(timespec="seconds"),
               "dosyalar": yerel}
-    kova.upload(MANIFEST, json.dumps(icerik, indent=1).encode(),
-                {"content-type": "application/json", "upsert": "true"})
+    _yeniden_dene(lambda: kova.upload(MANIFEST, json.dumps(icerik, indent=1).encode(),
+                                      {"content-type": "application/json", "upsert": "true"}), MANIFEST)
     log.info("Buluta yüklendi: %d dosya (%d silindi, %d değişmedi).", len(aktar), len(sil),
              len(yerel_kisim) - len(aktar))
     return len(aktar)
@@ -107,7 +127,7 @@ def yukle(veri_dizini: Path = config.VERI_DIZINI, klasorler: list[str] | None = 
 def indir(veri_dizini: Path = config.VERI_DIZINI, klasorler: list[str] | None = None) -> str | None:
     """Buluttaki değişen dosyaları indirir (klasorler verilirse sadece onlar). Dönen değer: son güncelleme."""
     kova = istemci().storage.from_(KOVA)
-    icerik = json.loads(kova.download(MANIFEST))
+    icerik = json.loads(_yeniden_dene(lambda: kova.download(MANIFEST), MANIFEST))
     aktar, _ = farklar(alt_kume(icerik["dosyalar"], klasorler), yerel_manifest(veri_dizini, klasorler))
     # Dosyanın zamanı = verinin gerçekte güncellendiği an (indirme anı değil). Yoksa günlük görev
     # "bu dosyalar az önce yazıldı" sanıp Yahoo'dan yeni günü hiç istemez (önbellek tazelik kuralı).
@@ -115,7 +135,7 @@ def indir(veri_dizini: Path = config.VERI_DIZINI, klasorler: list[str] | None = 
     for yol in aktar:
         hedef = veri_dizini / yol
         hedef.parent.mkdir(parents=True, exist_ok=True)
-        veri = kova.download(yol)
+        veri = _yeniden_dene(lambda: kova.download(yol), yol)
         if hashlib.sha256(veri).hexdigest() != icerik["dosyalar"][yol]:
             raise RuntimeError(f"{yol} indirilirken bozuldu (parmak izi uyuşmuyor).")
         hedef.write_bytes(veri)
