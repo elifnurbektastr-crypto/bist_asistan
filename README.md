@@ -2,6 +2,7 @@
 
 [![Testler](https://github.com/elifnurbektastr-crypto/bist_asistan/actions/workflows/testler.yml/badge.svg)](https://github.com/elifnurbektastr-crypto/bist_asistan/actions/workflows/testler.yml)
 [![Günlük ileri test](https://github.com/elifnurbektastr-crypto/bist_asistan/actions/workflows/gunluk.yml/badge.svg)](https://github.com/elifnurbektastr-crypto/bist_asistan/actions/workflows/gunluk.yml)
+[![Lisans: MIT](https://img.shields.io/badge/lisans-MIT-blue.svg)](LICENSE)
 
 > **English summary.** A research assistant for Borsa Istanbul (BIST 100) stocks: data pipeline, 5-day direction models, a hand-written backtest engine, dividend analysis and a free charting tool in one Streamlit app. The focus is honest evaluation. Models are tested walk-forward (2019–2026) against simple baselines, and three frozen models make live predictions every trading day on GitHub Actions. Each prediction is recorded before the next session opens and locked in a SHA-256 hash chain; missed days are never backfilled. Result so far: the direction model does **not** beat the "always up" baseline (52.3% vs 54.4%) or an equal-weight portfolio, while the volatility model beats its baseline every year. Educational project, not investment advice.
 
@@ -312,6 +313,12 @@ EVDS_API_KEY=        # TCMB makro verisi için (opsiyonel)
 ## 🛠️ Teknolojiler
 
 Python · pandas · numpy · pyarrow · JavaScript (Plotly.js, Streamlit özel bileşeni) · scikit-learn · LightGBM · yfinance · evds · Plotly · Streamlit · Supabase · GitHub Actions · pytest
+
+---
+
+## 📄 Lisans
+
+Kod [MIT lisansı](LICENSE) ile paylaşılır. Fiyat, KAP ve TCMB verileri kendi kaynaklarının kullanım koşullarına tabidir ve bu lisansın kapsamında değildir.
 
 ---
 
