@@ -13,7 +13,7 @@ ARALIK_SECENEKLERI = list(chart.GUN_ICI_ARALIKLAR) + list(chart.ARALIKLAR)
 
 def _gostergeler(mobil: bool) -> tuple:
     """MA/EMA periyotları ve Bollinger/RSI/MACD seçimleri (telefonda katlanır bölümde)."""
-    kap = st.expander("⚙️ Göstergeler", expanded=not mobil)
+    kap = st.expander("Göstergeler", expanded=not mobil)
     with kap:
         c1, c2 = st.columns(2)
         ma_metin = c1.text_input("MA periyotları", "20, 50", key="grafik_ma", help="Virgülle ayırın, ör. 20, 50, 200")
@@ -44,7 +44,7 @@ def goster() -> None:
     if gun_ici_secili:
         mumlar = ortak.canli_mumlar(kod)
         if mumlar is None or mumlar.empty:
-            st.info("Gün içi veri şu an alınamadı; günlük grafik gösteriliyor.", icon="ℹ️")
+            st.info("Gün içi veri şu an alınamadı; günlük grafik gösteriliyor.")
             aralik = "Günlük"
         else:
             gun_ici = chart.gun_ici_ohlc(mumlar, aralik)

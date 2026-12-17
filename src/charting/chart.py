@@ -16,7 +16,7 @@ from src.features.indicators import rsi
 
 RENKLER = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#6250d6"]   # en fazla 6 çizgi
 YUKSELIS, DUSUS = "#1baf7a", "#e34948"
-METIN, IKINCIL, IZGARA, ZEMIN = "#0b0b0b", "#52514e", "#ebeae6", "#fcfcfb"
+METIN, IKINCIL, IZGARA, ZEMIN = "#14181f", "#5a6270", "#e3e6eb", "#f6f7f9"
 ARALIKLAR = {"Günlük": None, "Haftalık": "W-FRI", "Aylık": "ME"}
 GUN_ICI_ARALIKLAR = {"5 dakika": "5min", "15 dakika": "15min", "1 saat": "60min"}
 MAKS_CIZGI = 6
@@ -170,7 +170,7 @@ def sekil_olustur(df: pd.DataFrame, kod: str, aralik: str = "Günlük", donem_gu
     elif aralik == "Günlük":
         araliklar.append(dict(values=eksik_gunler(ohlc.index)))
     fig.update_xaxes(rangebreaks=araliklar if (aralik == "Günlük" or gun_ici is not None) else [],
-                     showgrid=False, rangeslider_visible=False, linecolor="#c9c8c3",
+                     showgrid=False, rangeslider_visible=False, linecolor="#c3c8d0",
                      hoverformat="%d.%m.%Y %H:%M" if gun_ici is not None else "%d.%m.%Y")
     fig.update_yaxes(gridcolor=IZGARA, zeroline=False, side="right", ticks="outside", ticklen=4,
                      tickcolor="rgba(0,0,0,0)", automargin=True)
@@ -189,7 +189,7 @@ def sekil_olustur(df: pd.DataFrame, kod: str, aralik: str = "Günlük", donem_gu
         hoverlabel=dict(bgcolor="white", font_color=METIN),
     )
     if koyu:
-        r = {"zemin": "#1a1a19", "metin": "#f0efec", "ikincil": "#c3c2b7", "izgara": "#2e2e2b", "eksen": "#4a4a46"}
+        r = {"zemin": "#12161c", "metin": "#e8ebef", "ikincil": "#a9b1bd", "izgara": "#252b34", "eksen": "#3a424d"}
         fig.update_layout(paper_bgcolor=r["zemin"], plot_bgcolor=r["zemin"], font_color=r["ikincil"],
                           hoverlabel=dict(bgcolor=r["zemin"], font_color=r["metin"]),
                           newshape=dict(line=dict(color="#9085e9")))

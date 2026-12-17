@@ -55,8 +55,7 @@ def goster() -> None:
     k3.metric("AUC", "0,516", help="0,5 = yazı-tura; 1 = kusursuz sıralama")
     k4.metric("Volatilite tahmini hatası", "-%21", "basit yönteme göre", delta_color="off")
     st.warning("**Dürüst özet:** Yön tahmini modeli basit 'hep yükselir' tahminini geçemedi ve backtest'te "
-               "maliyetler sonrası avantaj sağlamadı. Volatilite (risk) tahmini ise her yıl basit yöntemden iyiydi.",
-               icon="🧭")
+               "maliyetler sonrası avantaj sağlamadı. Volatilite (risk) tahmini ise her yıl basit yöntemden iyiydi.")
 
     wf = _walk_forward_ozeti()
     if wf is not None:

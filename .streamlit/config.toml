@@ -1,15 +1,30 @@
-# Tema: cihazın açık/karanlık ayarına otomatik uyar (kullanıcı menüden de değiştirebilir)
+# Tema: cihazın açık/karanlık ayarına otomatik uyar (kullanıcı menüden de değiştirebilir).
+# Yazı tipi IBM Plex Sans: Türkçe karakterleri ve sabit genişlikli rakamları var (fiyat sütunları hizalı durur).
+[theme]
+font = "IBM Plex Sans:https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+headingFont = "IBM Plex Sans:https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+baseRadius = "0.35rem"
+showWidgetBorder = true
+
 [theme.light]
-primaryColor = "#2a78d6"
-backgroundColor = "#fcfcfb"
-secondaryBackgroundColor = "#f2f1ee"
-textColor = "#0b0b0b"
+primaryColor = "#1d5c8f"
+backgroundColor = "#f6f7f9"
+secondaryBackgroundColor = "#eceef2"
+textColor = "#14181f"
+borderColor = "#d9dde3"
+
+[theme.light.sidebar]
+backgroundColor = "#eceef2"
 
 [theme.dark]
-primaryColor = "#3987e5"
-backgroundColor = "#1a1a19"
-secondaryBackgroundColor = "#262624"
-textColor = "#f0efec"
+primaryColor = "#6aa6dc"
+backgroundColor = "#12161c"
+secondaryBackgroundColor = "#1b2027"
+textColor = "#e8ebef"
+borderColor = "#2c333d"
+
+[theme.dark.sidebar]
+backgroundColor = "#171b21"
 
 [server]
 headless = true

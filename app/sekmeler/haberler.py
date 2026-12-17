@@ -6,13 +6,13 @@ import streamlit as st
 from app import ortak
 from src.data import kap
 
-ISARET = {"olumlu": "🟢 olumlu", "olumsuz": "🔴 olumsuz", "nötr": "⚪ nötr", "": "– etiketsiz"}
+ISARET = {"olumlu": "olumlu", "olumsuz": "olumsuz", "nötr": "nötr", "": "etiketsiz"}
 
 
 def goster() -> None:
     t = kap.oku()
     if t is None or t.empty:
-        st.info("KAP haberleri henüz toplanmadı.", icon="ℹ️")
+        st.info("KAP haberleri henüz toplanmadı.")
         return
     c1, c2, c3 = st.columns([2, 2, 1])
     kodlar = c1.multiselect("Hisse", sorted(t["kod"].unique()), placeholder="Tümü", key="kap_kod")

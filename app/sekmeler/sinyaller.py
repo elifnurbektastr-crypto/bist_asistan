@@ -48,7 +48,7 @@ def sinyaller_acik() -> bool:
 def goster() -> None:
     p = ortak.piyasa_verisi()
     st.warning("**Test amaçlı, yatırım tavsiyesi değildir.** Bu model backtest'te (2019-2026) maliyetler sonrası "
-               "rastgele seçimi bile geçemedi. Sinyalleri modeli gerçek zamanda sınamak için izleyin.", icon="🧪")
+               "rastgele seçimi bile geçemedi. Sinyalleri modeli gerçek zamanda sınamak için izleyin.")
 
     kayitli = _kayitli()
     son_kapanis = p["son_tarih"]

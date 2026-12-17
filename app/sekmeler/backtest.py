@@ -85,7 +85,7 @@ def _portfoy() -> None:
                 "rastgele seçim, 81 hissenin eşit ağırlıklı portföyü ve XU100 ile karşılaştırılır. "
                 "İşlem başı maliyet %0,15, nakit politika faizi kazanır.")
     st.error("**Sonuç:** ML portföyü maliyetler düşüldükten sonra eşit ağırlıklı portföyün ve rastgele seçimin "
-             "gerisinde kaldı. Model sinyali bu dönemde bir avantaj sağlamadı.", icon="📉")
+             "gerisinde kaldı. Model sinyali bu dönemde bir avantaj sağlamadı.")
     egriler = (1 + getiriler.fillna(0)).cumprod()
     ortak.ciz(ortak.cizgiler({c: egriler[c] for c in egriler.columns}, "Sermaye eğrisi (TL, başlangıç = 1)",
                                    log=True, etiket=False), width="stretch")

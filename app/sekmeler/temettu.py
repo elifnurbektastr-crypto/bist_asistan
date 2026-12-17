@@ -45,7 +45,7 @@ def goster() -> None:
     if yaklasan_var:
         st.caption("*Yaklaşan tarihler Yahoo Finance'ten gelir ve **doğrulanmamıştır**; resmi kaynak KAP'tır.")
     else:
-        st.info("Yaklaşan hak kullanım tarihleri henüz güncellenmedi.", icon="ℹ️")
+        st.info("Yaklaşan hak kullanım tarihleri henüz güncellenmedi.")
 
     ilk = secili[secili["son12ay_verim"] > 0].head(15).iloc[::-1]
     if len(ilk):

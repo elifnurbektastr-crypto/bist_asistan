@@ -22,10 +22,10 @@ from src.models import deney  # noqa: E402
 # koyu zemine göre ayarlanmış adımları kullanılır.
 RENKLER = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948"]
 RENKLER_KOYU = ["#3987e5", "#d95926", "#199e70", "#c98500", "#d55181", "#0ca30c", "#9085e9", "#e66767"]
-METIN, IKINCIL, IZGARA, ZEMIN = "#0b0b0b", "#52514e", "#ebeae6", "#fcfcfb"
+METIN, IKINCIL, IZGARA, ZEMIN = "#14181f", "#5a6270", "#e3e6eb", "#f6f7f9"
 TEMALAR = {
-    "acik": {"zemin": ZEMIN, "metin": METIN, "ikincil": IKINCIL, "izgara": IZGARA, "eksen": "#c9c8c3"},
-    "koyu": {"zemin": "#1a1a19", "metin": "#f0efec", "ikincil": "#c3c2b7", "izgara": "#2e2e2b", "eksen": "#4a4a46"},
+    "acik": {"zemin": ZEMIN, "metin": METIN, "ikincil": IKINCIL, "izgara": IZGARA, "eksen": "#c3c8d0"},
+    "koyu": {"zemin": "#12161c", "metin": "#e8ebef", "ikincil": "#a9b1bd", "izgara": "#252b34", "eksen": "#3a424d"},
 }
 
 
@@ -110,7 +110,36 @@ def kodlar() -> list[str]:
 
 MOBIL_STIL = """
 <style>
+/* Rakamlar sabit genişlikte: fiyat ve yüzde sütunları alt alta hizalı durur */
+[data-testid="stMetricValue"], [data-testid="stMetricDelta"], [data-testid="stDataFrame"], .ust-fiyat { font-variant-numeric: tabular-nums; }
+[data-testid="stMainBlockContainer"] { padding-top: 2.2rem; }
+[data-testid="stMetricValue"] { font-weight: 500; letter-spacing: -0.01em; }
+[data-baseweb="tab-list"] { gap: 1.4rem; }
+[data-baseweb="tab"] p { font-size: 0.95rem; }
+
+/* Üst satır: uygulama adı solda, verinin tarihi sağda */
+.ust { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap;
+       padding-bottom: 0.9rem; margin-bottom: 0.4rem; border-bottom: 1px solid rgba(128, 138, 152, 0.28); }
+.ust-ad { font-size: 1.35rem; font-weight: 600; letter-spacing: -0.015em; margin: 0; }
+.ust-ad span { font-weight: 400; opacity: 0.62; }
+.ust-tarih { font-size: 0.85rem; opacity: 0.72; }
+
+/* Fiyat satırı: kod, fiyat, değişim ve seans durumu tek satırda */
+.ust-fiyat { display: flex; align-items: baseline; gap: 0.9rem; flex-wrap: wrap; margin: 0.2rem 0 0.6rem; }
+.ust-fiyat .kod { font-size: 1rem; font-weight: 600; }
+.ust-fiyat .fiyat { font-size: 2rem; font-weight: 500; letter-spacing: -0.02em; }
+.ust-fiyat .artis { color: #1e8e5a; font-weight: 500; }
+.ust-fiyat .azalis { color: #d2423b; font-weight: 500; }
+.ust-fiyat .durum { font-size: 0.85rem; opacity: 0.72; }
+.ust-fiyat .nokta { display: inline-block; width: 0.5rem; height: 0.5rem; border-radius: 50%;
+                    margin-right: 0.35rem; vertical-align: 0.08rem; background: #8a929e; }
+.ust-fiyat .nokta.acik { background: #1e8e5a; }
+
+/* Kenar çubuğundaki yasal uyarı: sarı kutu yerine sakin bir not */
+.yasal { font-size: 0.82rem; line-height: 1.45; opacity: 0.8; border-left: 2px solid #c98a12; padding-left: 0.7rem; }
+
 @media (max-width: 640px) {
+  .ust-ad { font-size: 1.15rem; } .ust-fiyat .fiyat { font-size: 1.6rem; }
   [data-testid="stMainBlockContainer"] { padding: 1.2rem 0.8rem 3rem; }
   h1 { font-size: 1.45rem !important; line-height: 1.25 !important; padding-top: 0.2rem !important; }
   [data-baseweb="tab"] { font-size: 0.85rem; padding: 0.4rem 0.5rem; }
@@ -178,7 +207,7 @@ def ciz(fig: go.Figure, **_) -> None:
 def alt_bilgi() -> None:
     """Sayfanın en altı: yasal uyarı (telefonda yan menü kapalı geldiği için burada da gösterilir)."""
     st.divider()
-    st.caption("⚠️ " + YASAL_UYARI.replace("**", ""))
+    st.caption(YASAL_UYARI.replace("**", ""))
 
 
 def mobil_mi() -> bool:
@@ -264,30 +293,33 @@ def canli_fiyat_karti(kod: str) -> None:
         return
     simdi = pd.Timestamp.now(tz=config.SAAT_DILIMI).tz_localize(None)
     yas = max(0, int((simdi - ozet["zaman"]).total_seconds() // 60))
-    c1, c2 = st.columns([1, 1])
-    c1.metric(f"{kod} · {ozet['zaman']:%H:%M}", f"{ozet['son_fiyat']:,.2f} ₺", f"{ozet['degisim']:+.2%}",
-              help="Değişim önceki günün kapanışına göre. Ücretsiz BIST verisi 15 dakika gecikmelidir.")
-    if seans_acik_mi(simdi):
-        c2.markdown(f"🟢 **Canlı** · veri {yas} dk önce  \n<small>Yahoo 15 dk gecikmeli · her dakika yenilenir</small>",
-                    unsafe_allow_html=True)
-        if yas > 20:
-            st.warning(f"Veri {yas} dakika eski: kaynak şu an gecikiyor ya da erişimi engelliyor.", icon="⏱️")
+    acik = seans_acik_mi(simdi)
+    if acik:
+        durum = f'<span class="nokta acik"></span>Seans açık, fiyat {yas} dk önceki (15 dk gecikmeli, her dakika yenilenir)'
     else:
-        c2.markdown(f"⚪ **Seans kapalı**  \n<small>Son işlem {ozet['zaman']:%d.%m %H:%M}</small>", unsafe_allow_html=True)
+        durum = f'<span class="nokta"></span>Seans kapalı, son işlem {ozet["zaman"]:%d.%m %H:%M}'
+    yon = "artis" if ozet["degisim"] >= 0 else "azalis"
+    fiyat = f"{ozet['son_fiyat']:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+    degisim = f"{ozet['degisim']:+.2%}".replace(".", ",")
+    st.markdown(f'<div class="ust-fiyat"><span class="kod">{kod}</span><span class="fiyat">{fiyat} ₺</span>'
+                f'<span class="{yon}">{degisim}</span><span class="durum">{durum}</span></div>',
+                unsafe_allow_html=True)
+    if acik and yas > 20:
+        st.warning(f"Fiyat {yas} dakika eski: kaynak şu an gecikiyor ya da erişimi engelliyor.")
 
 
 def canli_durum_metni() -> str:
     """Kenar çubuğu için: canlı verinin saati ya da neden olmadığı."""
     toplu = toplu_canli()
     if toplu is None or toplu.empty:
-        return "**Canlı veri:** henüz yok"
+        return "Gün içi fiyat şu an alınamıyor."
     son = toplu["zaman"].max()
     simdi = pd.Timestamp.now(tz=config.SAAT_DILIMI).tz_localize(None)
     seans_acik = simdi.dayofweek < 5 and 10 <= simdi.hour < 18
     if seans_acik and simdi - son > pd.Timedelta(minutes=45):
-        return f"**Canlı veri:** {son:%d.%m %H:%M} · ⚠️ gecikmiş"
-    return f"**Canlı veri:** {son:%d.%m %H:%M} · 🟢 15 dk gecikmeli" if seans_acik else \
-        f"**Son işlem:** {son:%d.%m %H:%M} · seans kapalı"
+        return f"Gün içi fiyat {son:%d.%m %H:%M} itibarıyla; kaynak gecikiyor."
+    return f"Gün içi fiyat {son:%H:%M} itibarıyla (15 dk gecikmeli)." if seans_acik else \
+        f"Seans kapalı. Son işlem {son:%d.%m %H:%M}."
 
 
 def gunluk_canli(df: pd.DataFrame, kod: str) -> pd.DataFrame:
@@ -323,7 +355,7 @@ def tema(fig: go.Figure, baslik: str = "", y_baslik: str = "", yukseklik: int = 
         hovermode="x unified", legend=dict(orientation="h", yanchor="bottom", y=1.0, x=0, title=None),
         hoverlabel=dict(bgcolor="white", font_color=METIN),
     )
-    fig.update_xaxes(showgrid=False, linecolor="#c9c8c3", ticks="outside")
+    fig.update_xaxes(showgrid=False, linecolor="#c3c8d0", ticks="outside")
     fig.update_yaxes(gridcolor=IZGARA, zeroline=False, title=y_baslik,
                      tickformat=".0%" if y_yuzde else None)
     return fig
@@ -361,7 +393,7 @@ def duyurular() -> None:
         return
     for _, d in tablo.iterrows():
         metin = f"**{d['baslik']}** — {d['metin']}"
-        {"onemli": st.error, "uyari": st.warning}.get(d["tur"], st.info)(metin, icon="📢")
+        {"onemli": st.error, "uyari": st.warning}.get(d["tur"], st.info)(metin)
 
 
 def geri_bildirim(sekme: str) -> None:
@@ -369,7 +401,7 @@ def geri_bildirim(sekme: str) -> None:
     anahtar = f"gb_gonderildi_{sekme}"
     st.divider()
     if st.session_state.get(anahtar):
-        st.caption("Geri bildiriminiz için teşekkürler 🙏")
+        st.caption("Geri bildiriminiz kaydedildi. Teşekkürler.")
         return
     sol, sag = st.columns([1, 4])
     with sol:
@@ -391,9 +423,16 @@ def kenar_cubugu() -> None:
     """Proje bilgisi, veri tarihi ve yasal uyarı."""
     p = piyasa_verisi()
     with st.sidebar:
-        st.markdown("### 📈 BIST Araştırma Asistanı")
-        st.caption("Veri analizi · makine öğrenmesi · backtest · grafik aracı")
-        st.markdown(f"**Kesinleşmiş kapanış:** {p['son_tarih']:%d.%m.%Y}  \n**Hisse:** {len(p['veri'])} (BIST 100)")
-        st.markdown(canli_durum_metni())
-        st.caption("Kaynaklar: Yahoo Finance (15 dk gecikmeli), TCMB EVDS. Gerçek zamanlı BIST verisi lisanslıdır.")
-        st.warning(YASAL_UYARI, icon="⚠️")
+        st.markdown("**Veri**")
+        st.markdown(f"Son kesinleşmiş kapanış {p['son_tarih']:%d.%m.%Y}, BIST 100'den {len(p['veri'])} hisse.  \n"
+                    + canli_durum_metni())
+        st.caption("Kaynaklar: Yahoo Finance (15 dk gecikmeli) ve TCMB EVDS. Gerçek zamanlı BIST verisi lisanslıdır.")
+        st.markdown(f'<p class="yasal">{YASAL_UYARI.replace("**", "")}</p>', unsafe_allow_html=True)
+
+
+def ust_satir() -> None:
+    """Sayfanın üstü: uygulama adı ve verinin tarihi (büyük başlık yerine tek sakin satır)."""
+    p = piyasa_verisi()
+    st.markdown(f'<div class="ust"><div class="ust-ad" role="heading" aria-level="1">BIST <span>Araştırma Asistanı</span></div>'
+                f'<span class="ust-tarih">Kapanış verisi {p["son_tarih"]:%d.%m.%Y}</span></div>',
+                unsafe_allow_html=True)

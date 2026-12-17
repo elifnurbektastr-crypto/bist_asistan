@@ -11,7 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import streamlit as st  # noqa: E402
 
-st.set_page_config(page_title="BIST Araştırma Asistanı", page_icon="📈", layout="wide")
+st.set_page_config(page_title="BIST Araştırma Asistanı", page_icon=":material/candlestick_chart:", layout="wide")
 
 from app import ortak  # noqa: E402
 from src import bulut  # noqa: E402
@@ -21,14 +21,14 @@ from app.sekmeler import analiz, backtest, grafik, haberler, model, sinyaller, t
 def main() -> None:
     ortak.mobil_stil()
     ortak.kenar_cubugu()
-    st.title("📈 BIST Yatırım Araştırma Asistanı")
+    ortak.ust_satir()
     ortak.duyurular()
     bulut.ayarlar()   # .env'i yükler (SINYALLER_ACIK gibi ayarlar için)
     ortak.bulut_verisi()
-    sayfalar = [("🕯️ Grafik", grafik), ("🔎 Hisse Analizi", analiz), ("📰 KAP Haberleri", haberler)]
+    sayfalar = [("Grafik", grafik), ("Hisse analizi", analiz), ("KAP haberleri", haberler)]
     if sinyaller.sinyaller_acik():   # sadece özel kullanımda (Secrets/.env: SINYALLER_ACIK = "1")
-        sayfalar.append(("🎯 Sinyaller", sinyaller))
-    sayfalar += [("💰 Temettü", temettu), ("🧪 Backtest", backtest), ("🤖 Model Performansı", model)]
+        sayfalar.append(("Sinyaller", sinyaller))
+    sayfalar += [("Temettü", temettu), ("Backtest", backtest), ("Model performansı", model)]
     for sekme, modul in zip(st.tabs([ad for ad, _ in sayfalar]), [m for _, m in sayfalar]):
         with sekme:
             modul.goster()
