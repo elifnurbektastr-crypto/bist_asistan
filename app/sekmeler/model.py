@@ -184,7 +184,7 @@ def _v1_gecmis_test() -> None:
         ortak.ciz(ortak.tema(fig, "v1'in yıllara göre isabeti, 'hep yükselir' çıtasıyla", y_yuzde=True), width="stretch")
 
 
-def goster() -> None:
+def goster(geri_bildirim: bool = True) -> None:
     st.markdown("Modeller, bir hissenin **ertesi gün açılışından 5 iş günü sonrasına** kadar yükselip yükselmeyeceğini "
                 "tahmin etmeye çalışır. Geçmiş test sonuçları modellerin eğitimde **görmediği** yıllardandır (walk-forward).")
     st.subheader("Dört model ve dayandıkları veriler")
@@ -198,4 +198,5 @@ def goster() -> None:
         _v1_gecmis_test()
     with st.expander("Deney günlüğü (tüm denemeler ve sonuçları)"):
         st.markdown((config.KOK_DIZIN / "docs" / "deney-gunlugu.md").read_text(encoding="utf-8"))
-    ortak.geri_bildirim("Model Performansı")
+    if geri_bildirim:
+        ortak.geri_bildirim("Model Performansı")

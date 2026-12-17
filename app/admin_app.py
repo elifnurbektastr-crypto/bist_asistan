@@ -27,7 +27,7 @@ if not yonetim.yerel_mi(st.context.headers.get("Host")):
     st.error("Bu sayfa sadece yerel bilgisayarda, başlatma betiğiyle açılabilir.")
     st.stop()
 
-SAYFALAR = ["🏠 Durum", "📢 Duyurular", "💬 Geri bildirimler", "🎯 Güncel tahminler",
+SAYFALAR = ["🏠 Durum", "📢 Duyurular", "💬 Geri bildirimler", "🎯 Güncel tahminler", "📈 Model performansı",
             "✏️ Elle veri girişi", "⚙️ Veri işlemleri"]
 
 
@@ -200,6 +200,11 @@ def veri_islemleri() -> None:
         st.cache_data.clear()
 
 
+def model_performansi() -> None:
+    from app.sekmeler import model
+    model.goster(geri_bildirim=False)
+
+
 def main() -> None:
     with st.sidebar:
         st.markdown("### 🛠️ Admin")
@@ -207,7 +212,7 @@ def main() -> None:
         sayfa = st.radio("Sayfa", SAYFALAR, label_visibility="collapsed")
     st.title(sayfa)
     {"🏠 Durum": durum, "📢 Duyurular": duyurular, "💬 Geri bildirimler": geri_bildirimler,
-     "🎯 Güncel tahminler": guncel_tahminler, "✏️ Elle veri girişi": elle_veri,
+     "🎯 Güncel tahminler": guncel_tahminler, "📈 Model performansı": model_performansi, "✏️ Elle veri girişi": elle_veri,
      "⚙️ Veri işlemleri": veri_islemleri}[sayfa]()
 
 
