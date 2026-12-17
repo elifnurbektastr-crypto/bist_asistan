@@ -138,6 +138,8 @@ KOMUTLAR = {
     "İleri test kayıtlarını doğrula": [sys.executable, "-m", "src.ileri_test.gunluk", "--dogrula"],
     "İleri test Excel'ini yeniden üret": [sys.executable, "-m", "src.ileri_test.gunluk", "--excel"],
     "Backtest raporunu yeniden üret": [sys.executable, "-m", "src.backtest.rapor"],
+    "KAP: etiketsiz haberleri dil modeliyle etiketle (ekran kartı, birkaç dakika)":
+        [sys.executable, "-m", "src.data.kap_dil", "--kaydet"],
     "Veriyi buluta yükle (Supabase)": [sys.executable, "-m", "src.bulut", "--yukle"],
 }
 

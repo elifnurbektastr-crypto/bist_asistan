@@ -26,7 +26,7 @@ KOVA = "veri"
 MANIFEST = "manifest.json"
 DENEME, BEKLEME = 4, 5.0   # anlık ağ kopukluğunda (bağlantı sıfırlandı, zaman aşımı) yeniden deneme
 # Uygulamanın okuduğu klasörler (ham Excel, admin veritabanı ve model dosyası buluta gitmez)
-KLASORLER = ["fiyat", "makro", "model", "backtest", "temettu", "anlik", "kap"]
+KLASORLER = ["fiyat", "makro", "model", "backtest", "temettu", "anlik", "kap", "kap_dm"]
 
 
 def ayarlar() -> dict:
