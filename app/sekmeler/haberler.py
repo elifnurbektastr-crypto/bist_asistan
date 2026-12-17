@@ -6,7 +6,7 @@ import streamlit as st
 from app import ortak
 from src.data import kap
 
-ISARET = {"olumlu": "olumlu", "olumsuz": "olumsuz", "nötr": "nötr", "": "etiketsiz"}
+ISARET = {"olumlu": "olumlu", "olumsuz": "olumsuz", "nötr": "nötr", "": "kural yok"}
 
 
 def goster() -> None:
@@ -29,7 +29,8 @@ def goster() -> None:
     st.dataframe(g.head(300), width="stretch", hide_index=True, height=520, column_config={
         "Zaman": st.column_config.DatetimeColumn(format="DD.MM.YYYY HH:mm"),
         "Özet": st.column_config.TextColumn(width="large"), "KAP": st.column_config.LinkColumn(display_text="Aç ↗")})
-    st.caption("Kaynak: KAP (kap.org.tr). Etiket; kâr payı, finansal rapor, ihale, sermaye artırımı ve kredi notu bildirimlerinde otomatik "
-               "kurallarla verilir, hatalı olabilir. Serbest metinli haberler etiketsizdir. Etiketleri yalnız deneme aşamasındaki v3 modeli kullanır. "
-               "Yatırım tavsiyesi değildir.")
+    st.caption("Kaynak: KAP (kap.org.tr). Etiketi sabit kurallar verir ve yalnız kalıbı belli bildirimlerde çalışır: kâr payı, "
+               "finansal rapor, ihale, sermaye artırımı, kredi notu. \"Kural yok\" görünenler çoğunlukla serbest metinli özel durum "
+               "açıklamalarıdır; olumlu mu olumsuz mu olduğu ancak metni okuyarak anlaşılır, kurallar bunu yapamaz. "
+               "Etiketleri yalnız v3 modeli kullanır ve kurallar ileri test bitene kadar değiştirilmez. Yatırım tavsiyesi değildir.")
     ortak.geri_bildirim("KAP Haberleri")
