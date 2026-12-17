@@ -103,6 +103,7 @@ def _portfoy() -> None:
 
 
 def goster() -> None:
-    mod = st.radio("Görünüm", ["Tek hisse", "Model portföyü (sonuçlar)"], horizontal=True, key="bt_mod")
+    mod = st.segmented_control("Görünüm", ["Tek hisse", "Model portföyü (sonuçlar)"], default="Tek hisse",
+                               required=True, key="bt_mod")
     _tek_hisse() if mod == "Tek hisse" else _portfoy()
     ortak.geri_bildirim("Backtest")

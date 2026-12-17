@@ -30,10 +30,10 @@ def goster() -> None:
     mobil = ortak.mobil_mi()
     c1, c2 = st.columns([1, 3])
     kod = c1.selectbox("Hisse", ortak.kodlar(), index=ortak.kodlar().index("THYAO"), key="grafik_kod")
-    aralik = c2.radio("Zaman aralığı", ARALIK_SECENEKLERI, index=ARALIK_SECENEKLERI.index("Günlük"),
-                      horizontal=True, key="grafik_aralik")
+    aralik = c2.segmented_control("Zaman aralığı", ARALIK_SECENEKLERI, default="Günlük", required=True,
+                                  key="grafik_aralik")
     gun_ici_secili = aralik in chart.GUN_ICI_ARALIKLAR
-    donem = st.radio("Dönem", list(DONEMLER), index=1, horizontal=True, key="grafik_donem",
+    donem = st.segmented_control("Dönem", list(DONEMLER), default="1 yıl", required=True, key="grafik_donem",
                      disabled=gun_ici_secili, help="Gün içi mumlarda son 5 işlem günü gösterilir.")
     ma, ema, bb, rsi_acik, macd_acik = _gostergeler(mobil)
     if len(ma) + len(ema) > chart.MAKS_CIZGI:

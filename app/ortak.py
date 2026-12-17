@@ -114,8 +114,22 @@ MOBIL_STIL = """
 [data-testid="stMetricValue"], [data-testid="stMetricDelta"], [data-testid="stDataFrame"], .ust-fiyat { font-variant-numeric: tabular-nums; }
 [data-testid="stMainBlockContainer"] { padding-top: 2.2rem; }
 [data-testid="stMetricValue"] { font-weight: 500; letter-spacing: -0.01em; }
-[data-baseweb="tab-list"] { gap: 1.4rem; }
-[data-baseweb="tab"] p { font-size: 0.95rem; }
+/* Sekmeler: seçili sekme hafif zeminli bir hap */
+[data-testid="stTabs"] [role="tablist"] { gap: 0.25rem; padding: 0.25rem; border-radius: 0.7rem; width: fit-content;
+    max-width: 100%; overflow-x: auto; background: var(--yuzey); border: 1px solid var(--kenar); box-shadow: none; }
+[data-testid="stTab"] { padding: 0.4rem 0.95rem !important; border-radius: 0.5rem; margin: 0 !important; }
+[data-testid="stTab"] p { font-size: 0.92rem; font-weight: 500; }
+[data-testid="stTab"] { border-bottom: none !important; box-shadow: none !important; }
+[data-testid="stTab"]::after, [data-testid="stTab"]::before { display: none !important; }
+[data-testid="stTab"][aria-selected="true"] { background: var(--zemin) !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.18) !important; }
+
+/* Göstergeler: başlık küçük ve sakin, değer büyük; her biri hafif zeminli bir kutuda */
+[data-testid="stMetric"] { background: var(--yuzey); border: 1px solid var(--kenar); border-radius: 0.7rem;
+                           padding: 0.8rem 1rem 0.7rem; height: 100%; }
+[data-testid="stMetricLabel"] p { font-size: 0.8rem; opacity: 0.75; }
+[data-testid="stMetricValue"] { font-size: 1.6rem; }
+[data-testid="stExpander"] details { border-radius: 0.7rem; border-color: var(--kenar); }
 
 /* Üst satır: uygulama adı solda, verinin tarihi sağda */
 .ust { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap;
@@ -157,8 +171,10 @@ MOBIL_STIL = """
 
 
 def mobil_stil() -> None:
-    """Dar ekranlar için stil kuralları (sadece ekran 640 pikselden darsa etkili olur)."""
-    st.markdown(MOBIL_STIL, unsafe_allow_html=True)
+    """Sayfanın stil kuralları; renk değişkenleri seçili temaya (açık/koyu) göre verilir."""
+    r = ("--yuzey: #1b2027; --kenar: #2c333d; --zemin: #252b34;" if koyu_mu()
+         else "--yuzey: #eceef2; --kenar: #d9dde3; --zemin: #ffffff;")
+    st.markdown(MOBIL_STIL.replace("<style>", "<style>\n:root { " + r + " }", 1), unsafe_allow_html=True)
 
 
 def temaya_uyarla(fig: go.Figure) -> go.Figure:
@@ -349,14 +365,15 @@ def tema(fig: go.Figure, baslik: str = "", y_baslik: str = "", yukseklik: int = 
          y_yuzde: bool = False) -> go.Figure:
     """Ortak sade görünüm: açık zemin, ince ızgara, üstte yatay açıklama, tek eksen."""
     fig.update_layout(
-        title=dict(text=baslik, font=dict(size=15, color=METIN), x=0, xanchor="left"),
+        title=dict(text=baslik, font=dict(size=16, color=METIN, weight=500), x=0, xanchor="left"),
         height=yukseklik, margin=dict(l=10, r=60, t=50 if baslik else 20, b=10),
         paper_bgcolor=ZEMIN, plot_bgcolor=ZEMIN, font=dict(color=IKINCIL, size=12),
         hovermode="x unified", legend=dict(orientation="h", yanchor="bottom", y=1.0, x=0, title=None),
         hoverlabel=dict(bgcolor="white", font_color=METIN),
     )
-    fig.update_xaxes(showgrid=False, linecolor="#c3c8d0", ticks="outside")
-    fig.update_yaxes(gridcolor=IZGARA, zeroline=False, title=y_baslik,
+    fig.update_xaxes(showgrid=False, linecolor="#c3c8d0", ticks="", showspikes=True, spikemode="across",
+                     spikethickness=1, spikedash="dot", spikecolor="#8a929e")
+    fig.update_yaxes(gridcolor=IZGARA, griddash="dot", zeroline=False, title=y_baslik,
                      tickformat=".0%" if y_yuzde else None)
     return fig
 

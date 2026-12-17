@@ -76,8 +76,8 @@ def goster() -> None:
     for kutu, s in zip(k, SINYAL_SIRASI):
         kutu.metric(s.capitalize(), int(sayilar.get(s, 0)))
 
-    secim = st.radio("Göster", ["Güçlü al", "Tümü"] + [s.capitalize() for s in SINYAL_SIRASI[1:]],
-                     horizontal=True, key="sinyal_filtre")
+    secim = st.segmented_control("Göster", ["Güçlü al", "Tümü"] + [s.capitalize() for s in SINYAL_SIRASI[1:]],
+                                 default="Güçlü al", required=True, key="sinyal_filtre")
     goster_tablo = tahmin if secim == "Tümü" else tahmin[tahmin["sinyal"] == secim.lower()]
     goster_tablo = goster_tablo.sort_values("yukselis_olasiligi", ascending=False)
     sutunlar = ["kod", "sinyal", "yukselis_olasiligi", "kapanis"] + \
