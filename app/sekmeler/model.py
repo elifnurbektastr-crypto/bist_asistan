@@ -14,6 +14,7 @@ from src import config
 from src.ileri_test import karsilastirma, kayit
 from src.ileri_test import v2 as it_v2
 from src.ileri_test import v3 as it_v3
+from src.ileri_test import v4 as it_v4
 from src.ileri_test import sonuc as it_sonuc
 
 MODEL_ADLARI = {"lightgbm_ince_ayar": "LightGBM + hisseye ince ayar", "lightgbm_grup": "LightGBM grup",
@@ -45,7 +46,7 @@ MODEL_TABLOSU = pd.DataFrame([
     ("v3", "14.12.2026", "Canlı ileri testte (ilk tahmin 14.12)",
      "v2'nin verileri, grafik formasyonları (destek, direnç, tepe ve dip eğimi) ve KAP haber etiketleri "
      "(son 5 ve 20 günde olumlu/olumsuz bildirim sayısı).", "52,18", "2021–2026"),
-    ("v4", "15.12.2026", "Canlıya alınmadı (deneme)",
+    ("v4", "15.12.2026", "Canlı ileri testte (ilk tahmin 21.12)",
      "v3'ün verileri ve çeyreklik bilançolar (İş Yatırım): F/K, PD/DD, satış/piyasa değeri, özkaynak kârlılığı, net marj, "
      "borç/özkaynak, reel kâr ve satış büyümesi. Rakamlar raporun KAP'ta yayınlandığı günden itibaren kullanılır.",
      "52,13", "2021–2026"),
@@ -57,10 +58,10 @@ OLCU_ADLARI = {"isabet": "İsabet", "siralama_gucu": "Sıralama gücü (AUC)", "
 
 @st.cache_data(ttl=900)
 def _canli_karsilastirma() -> tuple:
-    """Canlı ileri testteki üç modelin yan yana sonuçları, tahmin günü sayıları ve kayıt bütünlüğü."""
-    modeller = {"v1": kayit.tum_tahminler(), "v2": it_v2.tahminler(), "v3": it_v3.tahminler()}
+    """Canlı ileri testteki dört modelin yan yana sonuçları, tahmin günü sayıları ve kayıt bütünlüğü."""
+    modeller = {"v1": kayit.tum_tahminler(), "v2": it_v2.tahminler(), "v3": it_v3.tahminler(), "v4": it_v4.tahminler()}
     gunler = {ad: (t["tahmin_tarihi"].nunique() if t is not None and len(t) else 0) for ad, t in modeller.items()}
-    saglam = {"v1": not kayit.dogrula(), "v2": not it_v2.dogrula(), "v3": not it_v3.dogrula()}
+    saglam = {"v1": not kayit.dogrula(), "v2": not it_v2.dogrula(), "v3": not it_v3.dogrula(), "v4": not it_v4.dogrula()}
     veri = ortak.piyasa_verisi()["veri"]
     s1 = it_sonuc.sonuclari_hesapla(modeller["v1"], veri) if gunler["v1"] else pd.DataFrame()
     tamam = s1[s1["durum"] == "tamamlandı"] if len(s1) else s1
@@ -74,7 +75,8 @@ def _canli_karsilastirma() -> tuple:
         r = r[r["durum"] == "tamamlandı"]
         if len(r):
             gunluk[ad] = r.groupby("tahmin_tarihi").agg(isabet=("model_dogru", "mean"), hep=("gercek_yon", "mean"))
-    return karsilastirma.tablo(modeller, veri), gunler, saglam, v1_oz, ilk, gunluk
+    uc = {ad: t for ad, t in modeller.items() if ad != "v4"}   # v4 21.12'de başladı; v1-v3 karşılaştırması onu beklemesin
+    return karsilastirma.tablo(uc, veri), karsilastirma.tablo(modeller, veri), gunler, saglam, v1_oz, ilk, gunluk
 
 
 GECMIS_ISABET = {"v1": 0.527, "v2": 0.527, "v3": 0.519, "v4": 0.517}   # 2021–2026, aynı günler ve hisseler
@@ -95,7 +97,7 @@ def _gecmis_test_grafigi() -> None:
                        text="'hep yükselir' %53,0", font=dict(size=11, color="#d2423b"))
     ortak.tema(fig, "Dört modelin geçmiş testteki isabeti: hiçbiri 'hep yükselir' çıtasını geçemiyor", "",
                yukseklik=280)
-    fig.update_xaxes(range=[0, 0.62], tickformat=".0%", title="Doğru tahmin oranı, 2021–2026 (gri: canlıya alınmadı)")
+    fig.update_xaxes(range=[0, 0.62], tickformat=".0%", title="Doğru tahmin oranı, 2021–2026")
     fig.update_yaxes(autorange="reversed", showgrid=False)
     fig.update_layout(hovermode="closest", bargap=0.35)
     ortak.ciz(fig)
@@ -123,14 +125,22 @@ def _gunluk_isabet_grafigi(gunluk: dict) -> None:
                "büyüktür; piyasanın düştüğü haftalarda bütün modeller birlikte düşer.")
 
 
+def _toplam_tablosu(r: pd.Series, adlar: list[str], kim: str) -> None:
+    g = pd.DataFrame({ad: {OLCU_ADLARI[o]: r.get(f"{ad}_{o}") for o in OLCU_ADLARI} for ad in adlar}).T
+    st.caption(f"{kim} tahmin ettiği ve sonucu kesinleşen {r['durum']}. "
+               f"Aynı günlerde 'hep yükselir' tahmininin isabeti: %{r['hep_yukselir_isabet'] * 100:.1f}".replace(".", ","))
+    st.dataframe(g.style.format({"İsabet": "{:.1%}", "Sıralama gücü (AUC)": "{:.3f}", "Güçlü al sayısı": "{:,.0f}",
+                                 "Güçlü al ort. 5 günlük getiri": "{:+.2%}"}, na_rep="–"), width="stretch")
+
+
 def _canli_bolum() -> None:
     st.subheader("Canlı ileri test")
-    st.markdown("v1, v2 ve v3 her iş günü 19:35'te aynı 100 hisse için tahmin yazar. Her tahmin 5 iş günü sonraki "
+    st.markdown("v1, v2, v3 ve v4 her iş günü 19:35'te aynı 100 hisse için tahmin yazar. Her tahmin 5 iş günü sonraki "
                 "açılış fiyatıyla sonuçlanır. Kayıtlar SHA-256 zinciriyle kilitlidir; kaçan gün sonradan doldurulmaz.")
-    tablo, gunler, saglam, v1_oz, ilk, gunluk = _canli_karsilastirma()
-    kutular = st.columns(3)
-    for kutu, ad in zip(kutular, ["v1", "v2", "v3"]):
-        bas = f"{ilk[ad]:%d.%m}'den beri" if ilk[ad] is not None else "henüz yok"
+    tablo, tablo4, gunler, saglam, v1_oz, ilk, gunluk = _canli_karsilastirma()
+    kutular = st.columns(4)
+    for kutu, ad in zip(kutular, ["v1", "v2", "v3", "v4"]):
+        bas = f"{ilk[ad]:%d.%m}'den beri" if ilk[ad] is not None else ("21.12'de başlıyor" if ad == "v4" else "henüz yok")
         kutu.metric(f"{ad}: tahmin yazılan gün ({bas})", gunler[ad], "kayıt sağlam" if saglam[ad] else "kayıtta sorun var",
                     delta_color="off" if saglam[ad] else "inverse")
     if v1_oz is not None:
@@ -143,19 +153,16 @@ def _canli_bolum() -> None:
         _gunluk_isabet_grafigi(gunluk)
     toplam = tablo[tablo["tahmin_gunu"] == "TOPLAM"] if len(tablo) else tablo
     if toplam.empty:
-        st.info("Üç modelin yan yana karşılaştırması için ortak bir günün sonuçlanması gerekiyor. v2 ve v3 14.12'de "
-                "başladı; o günün tahminleri 22.12'de sonuçlanır ve karşılaştırma buradan dolmaya başlar.")
+        st.info("Modellerin yan yana karşılaştırması için ortak bir günün sonuçlanması gerekiyor. v2 ve v3 14.12'de "
+                "başladı; o günün tahminleri 22.12'de sonuçlanır ve karşılaştırma buradan dolmaya başlar. v4 21.12'de başlıyor.")
     else:
-        r = toplam.iloc[0]
-        satirlar = {ad: {OLCU_ADLARI[o]: r.get(f"{ad}_{o}") for o in OLCU_ADLARI} for ad in ["v1", "v2", "v3"]}
-        g = pd.DataFrame(satirlar).T
-        st.caption(f"Üç modelin de tahmin ettiği ve sonucu kesinleşen {r['durum']}. "
-                   f"Aynı günlerde 'hep yükselir' tahmininin isabeti: %{r['hep_yukselir_isabet'] * 100:.1f}".replace(".", ","))
-        st.dataframe(g.style.format({"İsabet": "{:.1%}", "Sıralama gücü (AUC)": "{:.3f}", "Güçlü al sayısı": "{:,.0f}",
-                                     "Güçlü al ort. 5 günlük getiri": "{:+.2%}"}, na_rep="–"), width="stretch")
-    if len(tablo):
+        _toplam_tablosu(toplam.iloc[0], ["v1", "v2", "v3"], "v1, v2 ve v3'ün")
+    toplam4 = tablo4[tablo4["tahmin_gunu"] == "TOPLAM"] if len(tablo4) else tablo4
+    if not toplam4.empty:
+        _toplam_tablosu(toplam4.iloc[0], ["v1", "v2", "v3", "v4"], "v4 dahil dört modelin")
+    if len(tablo4):
         with st.expander("Gün gün sonuçlar"):
-            st.dataframe(tablo, width="stretch", hide_index=True)
+            st.dataframe(tablo4, width="stretch", hide_index=True)
 
 
 def _v1_gecmis_test() -> None:
@@ -192,7 +199,7 @@ def goster(geri_bildirim: bool = True) -> None:
     st.table(MODEL_TABLOSU.set_index("Model"))   # uzun metinler satıra sığsın diye tablo (kaydırmalı ızgara değil)
     st.caption("Geçmiş test AUC ×100: her gün hisseleri yükselecek ve düşecek diye doğru sıralama gücü; 50 yazı turadır.")
     st.caption("Her model bir öncekinin üstüne veri ekler. Ekler geçmiş testte anlamlı bir fark yaratmadı: v2 ile v3 "
-               "arasındaki ve v4 ile v3 arasındaki farklar güven aralığının içinde. v4, bu yüzden canlıya alınmadı.")
+               "arasındaki ve v4 ile v3 arasındaki farklar güven aralığının içinde. v4 15.12'deki denemede iyileşme göstermedi; yine de canlıda nasıl davrandığını görmek için 21.12'den beri diğerleriyle birlikte izleniyor.")
     _canli_bolum()
     with st.expander("v1 geçmiş test ayrıntısı"):
         _v1_gecmis_test()

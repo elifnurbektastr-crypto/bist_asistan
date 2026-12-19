@@ -62,3 +62,12 @@ Geçmiş testte (2021-2026, 3 tohum) belirgin katkı görülmedi; canlı sonucun
 v3 − v1: +0,22 [−0,55; +1,04]. v3 − v2: −0,07 [−0,84; +0,72]. v3'ün eğitimi 2020-04'ten başladığı için "güçlü al" eşiğini çok daha sık aşar; güçlü al sayıları modeller arasında doğrudan karşılaştırılmaz, ana ölçü **sıralama gücüdür** (günlük AUC).
 
 **İleri test kuralı (sonuç görülmeden yazıldı):** İlk bakış, ilk 5 tahmin gününün sonucu dolunca (en erken 28.12.2026). Bu bakış yalnız sistemin düzgün çalıştığını ve büyük bir bozulma olmadığını kontrol eder; model seçimi için yeterli değildir.
+
+## v4: v3 + çeyreklik bilanço ileri teste alındı (2026-12-19)
+
+15-16.12'deki denemede v4 (v3 + 11 temel analiz özelliği: F/K, PD/DD, satış/piyasa değeri, özkaynak kârlılığı, net marj, borç/özkaynak, reel kâr ve satış büyümesi, çeyrek sürprizi, son rapordan bu yana geçen gün, piyasa değeri) v3'e göre iyileşme göstermedi: v4 − v3 −0,22 [−1,01; +0,54], doğruluk %51,7. Canlıda nasıl davrandığını görmek için v1, v2 ve v3'ün yanında çalıştırılıyor; ilk tahmin 21.12.2026.
+
+- Eğitim dönemi ve hisseler v3 ile aynı (2020-04 → 2026-11-16, 133.301 satır); tek fark temel özellikler.
+- Veriler depoda: `ileri_test/v4/temel/` (İş Yatırım mali tablolarından kullanılan kalemler ve KAP'taki yayın zamanları). Bir çeyreğin rakamları raporun KAP'ta yayınlandığı andan itibaren kullanılır (19:35'ten sonra gelen rapor ertesi güne sayılır).
+- Yeni çeyrek raporu KAP'ta görülünce o hisse için İş Yatırım'dan yalnız o yıl istenir. Alınamazsa v4 eldeki son çeyrekle tahmin yazar, ertesi akşam yeniden dener.
+- v1-v3 karşılaştırması v4'ün geç başlaması yüzünden kısalmasın diye v4 dahil karşılaştırma ayrı gösterilir.

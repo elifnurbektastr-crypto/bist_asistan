@@ -1,4 +1,4 @@
-"""İleri testteki modellerin (v1, v2, v3) yan yana sonuçları.
+"""İleri testteki modellerin (v1, v2, v3, v4) yan yana sonuçları.
 
 TOPLAM satırı yalnız bütün modellerin tahmin ettiği ve sonucu tamamen belli olan günleri kullanır; böylece karşılaştırma adildir.
 """

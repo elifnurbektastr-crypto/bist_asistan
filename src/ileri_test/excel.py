@@ -117,7 +117,9 @@ def excel_uret(tahminler: pd.DataFrame, veri: dict[str, pd.DataFrame], zincir: p
         "Hisse Özeti": h_ozet.reset_index() if len(h_ozet) else h_ozet,
         "Hisse Kartı (genel bilgi)": hisse_bilgileri(veri, h_ozet).reset_index(),
         "Haftalık İsabet": haftalik_mod.oku(),
-        "Model karşılaştırma": karsilastirma_mod.tablo({"v1": tahminler, **(ek_tahminler or {})}, veri),
+        # v4 21.12'de başladı: v1-v3 karşılaştırması onun yüzünden kısalmasın diye ayrı sayfa
+        "Model karşılaştırma": karsilastirma_mod.tablo({"v1": tahminler, **{k: t for k, t in (ek_tahminler or {}).items() if k != "v4"}}, veri),
+        "v4 dahil karşılaştırma": karsilastirma_mod.tablo({"v1": tahminler, **(ek_tahminler or {})}, veri),
         "Günlük": sonuc_mod.gunluk_ozet(sonuc).reset_index() if len(sonuc) else pd.DataFrame(),
         "Bütünlük": zincir,
     }
