@@ -1,0 +1,205 @@
+{
+ "hazirlanma": "25.12.2026 20:05",
+ "varyantlar": [
+  {
+   "versiyon": "Donmuş",
+   "model": "v1",
+   "durum": "bitti",
+   "isabet": 0.5273658103329815,
+   "hep_yukselir": 0.5300219529770583,
+   "fark": 0.0,
+   "siralama": 0.5200630644139373,
+   "guclu_isabet": 0.5780781599171527
+  },
+  {
+   "versiyon": "Donmuş",
+   "model": "v2",
+   "durum": "bitti",
+   "isabet": 0.5283377742027383,
+   "hep_yukselir": 0.5300219529770583,
+   "fark": 0.0,
+   "siralama": 0.5231977707123239,
+   "guclu_isabet": 0.5841572841058467
+  },
+  {
+   "versiyon": "Donmuş",
+   "model": "v3",
+   "durum": "bitti",
+   "isabet": 0.519288455415347,
+   "hep_yukselir": 0.5300219529770583,
+   "fark": 0.0,
+   "siralama": 0.5217041703541515,
+   "guclu_isabet": 0.5444396114252573
+  },
+  {
+   "versiyon": "Donmuş",
+   "model": "v4",
+   "durum": "bitti",
+   "isabet": 0.5175540026477636,
+   "hep_yukselir": 0.5300219529770583,
+   "fark": 0.0,
+   "siralama": 0.5222735844104142,
+   "guclu_isabet": 0.5375292659413304
+  },
+  {
+   "versiyon": "Günlük",
+   "model": "v1",
+   "durum": "sırada",
+   "isabet": null,
+   "hep_yukselir": null,
+   "fark": null,
+   "siralama": null,
+   "guclu_isabet": null
+  },
+  {
+   "versiyon": "Günlük",
+   "model": "v2",
+   "durum": "sırada",
+   "isabet": null,
+   "hep_yukselir": null,
+   "fark": null,
+   "siralama": null,
+   "guclu_isabet": null
+  },
+  {
+   "versiyon": "Günlük",
+   "model": "v3",
+   "durum": "sırada",
+   "isabet": null,
+   "hep_yukselir": null,
+   "fark": null,
+   "siralama": null,
+   "guclu_isabet": null
+  },
+  {
+   "versiyon": "Günlük",
+   "model": "v4",
+   "durum": "sırada",
+   "isabet": null,
+   "hep_yukselir": null,
+   "fark": null,
+   "siralama": null,
+   "guclu_isabet": null
+  },
+  {
+   "versiyon": "Haftalık",
+   "model": "v1",
+   "durum": "1. aşama, %94",
+   "isabet": null,
+   "hep_yukselir": null,
+   "fark": null,
+   "siralama": null,
+   "guclu_isabet": null
+  },
+  {
+   "versiyon": "Haftalık",
+   "model": "v2",
+   "durum": "sırada",
+   "isabet": null,
+   "hep_yukselir": null,
+   "fark": null,
+   "siralama": null,
+   "guclu_isabet": null
+  },
+  {
+   "versiyon": "Haftalık",
+   "model": "v3",
+   "durum": "sırada",
+   "isabet": null,
+   "hep_yukselir": null,
+   "fark": null,
+   "siralama": null,
+   "guclu_isabet": null
+  },
+  {
+   "versiyon": "Haftalık",
+   "model": "v4",
+   "durum": "sırada",
+   "isabet": null,
+   "hep_yukselir": null,
+   "fark": null,
+   "siralama": null,
+   "guclu_isabet": null
+  },
+  {
+   "versiyon": "İki haftalık",
+   "model": "v1",
+   "durum": "1. aşama, %100",
+   "isabet": null,
+   "hep_yukselir": null,
+   "fark": null,
+   "siralama": null,
+   "guclu_isabet": null
+  },
+  {
+   "versiyon": "İki haftalık",
+   "model": "v2",
+   "durum": "1. aşama, %100",
+   "isabet": null,
+   "hep_yukselir": null,
+   "fark": null,
+   "siralama": null,
+   "guclu_isabet": null
+  },
+  {
+   "versiyon": "İki haftalık",
+   "model": "v3",
+   "durum": "1. aşama, %100",
+   "isabet": null,
+   "hep_yukselir": null,
+   "fark": null,
+   "siralama": null,
+   "guclu_isabet": null
+  },
+  {
+   "versiyon": "İki haftalık",
+   "model": "v4",
+   "durum": "1. aşama, %100",
+   "isabet": null,
+   "hep_yukselir": null,
+   "fark": null,
+   "siralama": null,
+   "guclu_isabet": null
+  },
+  {
+   "versiyon": "Aylık",
+   "model": "v1",
+   "durum": "1. aşama, %100",
+   "isabet": null,
+   "hep_yukselir": null,
+   "fark": null,
+   "siralama": null,
+   "guclu_isabet": null
+  },
+  {
+   "versiyon": "Aylık",
+   "model": "v2",
+   "durum": "1. aşama, %100",
+   "isabet": null,
+   "hep_yukselir": null,
+   "fark": null,
+   "siralama": null,
+   "guclu_isabet": null
+  },
+  {
+   "versiyon": "Aylık",
+   "model": "v3",
+   "durum": "1. aşama, %100",
+   "isabet": null,
+   "hep_yukselir": null,
+   "fark": null,
+   "siralama": null,
+   "guclu_isabet": null
+  },
+  {
+   "versiyon": "Aylık",
+   "model": "v4",
+   "durum": "1. aşama, %100",
+   "isabet": null,
+   "hep_yukselir": null,
+   "fark": null,
+   "siralama": null,
+   "guclu_isabet": null
+  }
+ ]
+}

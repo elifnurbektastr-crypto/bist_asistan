@@ -94,3 +94,47 @@ def test_gonderim_kendine_gider():
         def send_message(self, m): olan["m"] = m
     posta.gonder("konu", "metin", "<p>x</p>", "a@example.com", "ab cd", Smtp)
     assert olan["giris"] == ("a@example.com", "abcd") and olan["m"]["To"] == olan["m"]["From"] == "a@example.com"
+
+
+def test_butun_varyantlar_mailde(kok, veri):
+    import json
+    v = [{"versiyon": s, "model": f"v{i}", "durum": "bitti" if s == "Donmuş" else "sırada", "isabet": 0.527 if s == "Donmuş" else None,
+          "hep_yukselir": None, "fark": None, "siralama": None, "guclu_isabet": None} for s in posta.CANLI_KLASOR for i in range(1, 5)]
+    (kok / posta.VARYANT).write_text(json.dumps({"hazirlanma": "25.12.2026 20:00", "varyantlar": v}), encoding="utf-8")
+    modeller, sorunlar = posta.durum_topla(GUN, veri, kok)
+    tablo = posta.varyant_tablosu(modeller, kok)
+    assert len(tablo[1]) == 21
+    canli = {(r[0], r[1]): r[2] for r in tablo[1][1:]}
+    assert canli["Donmuş", "v1"] == canli["Haftalık", "v1"] == "evet" and canli["Aylık", "v4"] == "hayır"
+    _, metin, govde = posta.icerik(GUN, modeller, sorunlar, [tablo])
+    assert metin.count("İki haftalık | v") == 4 and govde.count("<td") >= 20 * 9
+
+
+def test_varyant_dosyasi_yoksa_ya_da_bozuksa_mail_yine_gider(kok):
+    assert posta.varyant_tablosu({}, kok) is None
+    (kok / posta.VARYANT).write_text("{bozuk", encoding="utf-8")
+    assert posta.varyant_tablosu({}, kok) is None
+
+
+def test_ayrintilar_sinyal_acik_ve_yanlis_nedeni(tmp_path, veri):
+    """Eski günün güçlü al'ları düştü: neden piyasa mı hisse mi doğru ayrılmalı; bugünün ve açık sinyaller listelenmeli."""
+    for g in ("2026-12-10", "2026-12-24", "2026-12-25"):
+        kayit.tahmin_kaydet(_tahmin(), g, "x", simdi=_z(f"{g} 19:40"), dizin=tmp_path)
+    for i in range(100):
+        if i >= 80:
+            veri[f"H{i}.IS"]["duz_acilis"] = np.linspace(10, 8, 19)   # güçlü al'lar düşer, diğerleri sabit
+        else:
+            veri[f"H{i}.IS"]["duz_acilis"] = np.linspace(10, 13, 19)
+    m, _ = posta.durum_topla(GUN, veri, tmp_path)
+    e = dict(posta.ayrintilar(GUN, m))
+    assert "H99 %65,0" in e["25.12 sinyalleri"][1][1] and "H0 %40,0" in e["25.12 sinyalleri"][1][2]
+    assert e["Sonucu beklenen güçlü al sinyalleri"][1][1] == "24.12"
+    y = e["Yükselir deyip düşenler (güçlü al, son 5 sonuç günü)"]
+    assert len(y) == 1 + 20 and all("hisseye özgü" in r[5] for r in y[1:])
+    assert "piyasa geneli" in posta.dusus_nedeni({"gerceklesen_getiri": -0.02}, -0.015)
+    assert "hisseye özgü" in posta.dusus_nedeni({"gerceklesen_getiri": -0.045}, -0.006)   # piyasa az, hisse çok düştü
+
+
+def test_sonucu_olmayan_model_aciklanir(kok, veri):
+    m, s = posta.durum_topla(GUN, veri, kok)
+    assert "v2: isabeti henüz boş" in posta.icerik(GUN, m, s)[1] and "04.01" in posta.icerik(GUN, m, s)[1]

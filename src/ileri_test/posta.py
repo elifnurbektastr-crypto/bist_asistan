@@ -22,6 +22,7 @@ import numpy as np
 import pandas as pd
 
 from src import config
+from src.features.indicators import HEDEF_UFKU
 from src.ileri_test import kayit, sonuc
 from src.ileri_test.karsilastirma import gunluk_auc
 
@@ -29,6 +30,8 @@ log = logging.getLogger("ileri_test")
 SON_SAAT = 22            # eksik kayıt varsa bu saate kadar beklenir
 SON_GUN = 10             # "son dönem" penceresi: sonucu belli olan son 10 tahmin günü
 ZAYIF_SIRALAMA = 0.47    # son 10 günün ortalaması bunun altındaysa uyarı (0,50 = yazı tura)
+VARYANT = "ogrenen_ozet.json"  # 5 versiyon x 4 modelin geçmiş veri denemesi (bilgisayarda hazırlanır)
+CANLI_KLASOR = {"Donmuş": "", "Günlük": "gunluk/", "Haftalık": "haftalik/", "İki haftalık": "iki_haftalik/", "Aylık": "aylik/"}
 DAMGA = "posta_son.txt"  # son mailin günü; aynı gün ikinci mail gitmesin
 
 
@@ -71,7 +74,8 @@ def model_durumu(dizin: Path, gun: pd.Timestamp, veri: dict[str, pd.DataFrame]) 
     egitim = json.loads(surum.read_text(encoding="utf-8")).get("egitim_son_tarih") if surum.exists() else None
     return {"bugun": len(b), "guclu_bugun": int((b["sinyal"] == "güçlü al").sum()) if len(b) else 0, "gun": len(gunler),
             "isabet": c["model_dogru"].mean(), "hep_yukselir": c["gercek_yon"].mean(), "son_isabet": son["model_dogru"].mean(),
-            "siralama": siralama, "guclu": len(guclu), "guclu_isabet": guclu["gercek_yon"].mean(), "egitim": egitim, "sorun": sorun}
+            "siralama": siralama, "guclu": len(guclu), "guclu_isabet": guclu["gercek_yon"].mean(), "egitim": egitim, "sorun": sorun, "sonuc": s,
+            "ilk_sonuc": t["tahmin_tarihi"].min() + pd.offsets.BDay(1 + HEDEF_UFKU)}
 
 
 def durum_topla(gun: pd.Timestamp, veri: dict, kok: Path = kayit.IT_DIZINI) -> tuple[dict[str, dict], list[str]]:
@@ -96,24 +100,97 @@ def _y(x) -> str:
     return "–" if x is None or pd.isna(x) else f"%{100 * x:.1f}".replace(".", ",")
 
 
-def icerik(gun: pd.Timestamp, modeller: dict[str, dict], sorunlar: list[str]) -> tuple[str, str, str]:
+def varyant_tablosu(modeller: dict[str, dict], kok: Path = kayit.IT_DIZINI) -> tuple[str, list[list[str]]] | None:
+    """Bütün versiyonların tablosu: canlıda mı, geçmiş veri denemesinde ne yaptı. Dosya yoksa ya da bozuksa None."""
+    try:
+        o = json.loads((kok / VARYANT).read_text(encoding="utf-8"))
+        satir = [["Versiyon", "Model", "Canlıda", "Deneme eğitimi", "İsabet", "Hep yükselir", "Donmuşa göre", "Sıralama gücü", "Güçlü al isabeti"]]
+        for v in o["varyantlar"]:
+            canli = modeller.get(CANLI_KLASOR[v["versiyon"]] + v["model"])
+            fark = "–" if v["fark"] is None or v["versiyon"] == "Donmuş" else f"{100 * v['fark']:+.2f} puan".replace(".", ",")
+            satir.append([v["versiyon"], v["model"], "hayır" if canli is None else "evet" if canli["bugun"] else "evet, bugün kayıt yok",
+                          v["durum"], _y(v["isabet"]), _y(v["hep_yukselir"]), fark,
+                          "–" if v["siralama"] is None else f"{v['siralama']:.3f}".replace(".", ","), _y(v["guclu_isabet"])])
+        return f"Tüm varyantlar: geçmiş veri denemesi (2021-2026, son güncelleme {o['hazirlanma']})", satir
+    except FileNotFoundError:
+        return None
+    except (KeyError, TypeError, ValueError):
+        log.exception("%s okunamadı; mail bu tablo olmadan gidiyor.", VARYANT)
+        return None
+
+
+def _g(x) -> str:
+    return "–" if pd.isna(x) else f"{100 * x:+.1f}%".replace(".", ",")
+
+
+def _hisse_listesi(t: pd.DataFrame, yaz) -> str:
+    return ", ".join(yaz(x) for _, x in t.iterrows()) or "yok"
+
+
+def dusus_nedeni(x: pd.Series, ortalama: float) -> str:
+    """Düşen 'güçlü al' için olası açıklama: düşüşün en az yarısı 100 hissenin ortalama düşüşü kadarsa piyasa, değilse hisseye özgü."""
+    neden = "piyasa geneli" if ortalama < 0 and ortalama <= x["gerceklesen_getiri"] / 2 else "hisseye özgü"
+    return f"{neden} (piyasa ort. {_g(ortalama)})"
+
+
+def ayrintilar(gun: pd.Timestamp, modeller: dict[str, dict]) -> list[tuple[str, list[list[str]]]]:
+    """Ek tablolar: bugünün sinyalleri, açık sinyaller, gün gün isabet, yanılınan güçlü al'lar."""
+    bugun, acik, yanlis, gunluk = [["Model", "Güçlü al", "En düşük olasılıklı 5 hisse"]], [["Model", "Tahmin günü", "Hisseler ve şu ana kadarki getirileri"]], \
+        [["Model", "Tahmin günü", "Hisse", "Olasılık", "5 günlük getiri", "Olası neden"]], {}
+    for ad, m in modeller.items():
+        s = m["sonuc"]
+        b = s[s["tahmin_tarihi"] == gun].sort_values("yukselis_olasiligi", ascending=False)
+        olasilik = lambda x: f"{x['kod']} {_y(x['yukselis_olasiligi'])}"
+        bugun.append([ad, _hisse_listesi(b[b["sinyal"] == "güçlü al"], olasilik), _hisse_listesi(b.tail(5).iloc[::-1], olasilik)])
+        guclu = s[s["sinyal"] == "güçlü al"].sort_values(["tahmin_tarihi", "yukselis_olasiligi"], ascending=[False, False])
+        for g, x in guclu[guclu["gerceklesen_getiri"].isna() & (guclu["tahmin_tarihi"] < gun)].groupby("tahmin_tarihi", sort=False):
+            acik.append([ad, f"{g:%d.%m}", _hisse_listesi(x, lambda h: f"{h['kod']} {_g(h['anlik_getiri'])}")])
+        c = s[s["gerceklesen_getiri"].notna()]
+        ort = c.groupby("tahmin_tarihi")["gerceklesen_getiri"].mean()
+        son = sorted(ort.index)[-SON_GUN:]
+        for _, x in guclu[guclu["tahmin_tarihi"].isin(son[-5:]) & (guclu["gerceklesen_getiri"] < 0)].iterrows():
+            yanlis.append([ad, f"{x['tahmin_tarihi']:%d.%m}", x["kod"], _y(x["yukselis_olasiligi"]), _g(x["gerceklesen_getiri"]),
+                           dusus_nedeni(x, ort[x["tahmin_tarihi"]])])
+        for g in son:
+            t = c[c["tahmin_tarihi"] == g]
+            gunluk.setdefault(g, {"Hep yükselir": _y(t["gercek_yon"].mean()), "Ort. getiri": _g(ort[g])})[ad] = \
+                f"{_y(t['model_dogru'].mean())} (sıralama {gunluk_auc(t):.2f})".replace("0.", "0,")
+    adlar = list(modeller)
+    gun_tablo = [["Tahmin günü", "Hep yükselir", "Ort. getiri", *adlar]]
+    gun_tablo += [[f"{g:%d.%m}", v["Hep yükselir"], v["Ort. getiri"], *(v.get(a, "–") for a in adlar)] for g, v in sorted(gunluk.items(), reverse=True)[:SON_GUN]]
+    hepsi = [(f"{gun:%d.%m} sinyalleri", bugun), ("Sonucu beklenen güçlü al sinyalleri", acik),
+             ("Sonucu belli olan son günler: isabet", gun_tablo), ("Yükselir deyip düşenler (güçlü al, son 5 sonuç günü)", yanlis)]
+    return [(b, t) for b, t in hepsi if len(t) > 1]
+
+
+def icerik(gun: pd.Timestamp, modeller: dict[str, dict], sorunlar: list[str],
+           ekler: list[tuple[str, list[list[str]]]] = ()) -> tuple[str, str, str]:
     """(konu, düz metin, html)"""
     konu = f"BIST asistan {gun:%d.%m.%Y}: " + (f"{len(sorunlar)} sorun var" if sorunlar else "sorun yok")
     bas = ["Model", "Bugün", "Güçlü al", "Biten gün", "İsabet", "Hep yükselir", f"Son {SON_GUN} gün", "Güçlü al isabeti", "Eğitim sonu"]
     satir = [[ad, f"{m['bugun']} hisse" if m["bugun"] else "YOK", str(m["guclu_bugun"]), str(m["gun"]), _y(m["isabet"]), _y(m["hep_yukselir"]),
               _y(m["son_isabet"]), f"{_y(m['guclu_isabet'])} ({m['guclu']})", m["egitim"] or "–"] for ad, m in modeller.items()]
     not_ = ("İsabet, sonucu belli olan tahminlerin doğru çıkma oranıdır; yanındaki 'hep yükselir' ile birlikte okunmalı. "
+            "Sıralama gücü: yükselen hisseye düşenden yüksek olasılık verme oranı (0,50 yazı tura). "
+            "Güçlü al: olasılık %60'ın üstü. Getirilere işlem maliyeti dahil değildir. Düşüş nedeni kesin değil, olası açıklamadır. "
             "Modellerin biten gün sayısı farklıysa isabetleri doğrudan karşılaştırılamaz. Yatırım tavsiyesi değildir.")
-    liste = sorunlar or ["Bütün modeller bugünü kaydetti, kayıtlar sağlam."]
-    metin = "\n".join([konu, "", *(f"- {x}" for x in liste), "", " | ".join(bas), *(" | ".join(r) for r in satir), "", not_])
+    liste = list(sorunlar) or ["Bütün modeller bugünü kaydetti, kayıtlar sağlam."]
+    liste += [f"{ad}: isabeti henüz boş, çünkü bir tahminin sonucu {HEDEF_UFKU} işlem günü sonra belli olur. İlk sonuç {m['ilk_sonuc']:%d.%m} akşamı beklenir (tatil varsa kayar)."
+              for ad, m in modeller.items() if m["gun"] == 0]
+    metin = "\n".join([konu, "", *(f"- {x}" for x in liste), "", "Canlı test", " | ".join(bas), *(" | ".join(r) for r in satir),
+                       *(x for b, t in ekler for x in ["", b, *(" | ".join(r) for r in t)]), "", not_])
     h = html.escape
     huc = 'style="padding:6px 10px;border-bottom:1px solid #ddd;text-align:left"'
     renk = "#b3261e" if sorunlar else "#1b6e3c"
+    def tablo(baslik, basliklar, satirlar):
+        return (f'<h3 style="font-size:15px;margin:22px 0 6px">{h(baslik)}</h3><table style="border-collapse:collapse;font-size:13px"><tr>'
+                + "".join(f"<th {huc}>{h(x)}</th>" for x in basliklar) + "</tr>"
+                + "".join("<tr>" + "".join(f"<td {huc}>{h(x)}</td>" for x in r) + "</tr>" for r in satirlar) + "</table>")
+
     govde = (f'<div style="font-family:Arial,sans-serif;font-size:14px;color:#222"><h2 style="font-size:18px;color:{renk}">{h(konu)}</h2><ul>'
-             + "".join(f"<li>{h(x)}</li>" for x in liste) + '</ul><table style="border-collapse:collapse;font-size:13px"><tr>'
-             + "".join(f"<th {huc}>{h(x)}</th>" for x in bas) + "</tr>"
-             + "".join("<tr>" + "".join(f"<td {huc}>{h(x)}</td>" for x in r) + "</tr>" for r in satir)
-             + f'</table><p style="color:#666;font-size:12px">{h(not_)}</p></div>')
+             + "".join(f"<li>{h(x)}</li>" for x in liste) + "</ul>" + tablo("Canlı test", bas, satir)
+             + "".join(tablo(b, t[0], t[1:]) for b, t in ekler)
+             + f'<p style="color:#666;font-size:12px">{h(not_)}</p></div>')
     return konu, metin, govde
 
 
@@ -165,7 +242,8 @@ def main() -> None:
         return
     from src.models import deney
     veri, _, _, _ = deney.onbellekten_veri()
-    konu, metin, govde = icerik(gun, *durum_topla(gun, veri))
+    modeller, sorunlar = durum_topla(gun, veri)
+    konu, metin, govde = icerik(gun, modeller, sorunlar, [*ayrintilar(gun, modeller), *filter(None, [varyant_tablosu(modeller)])])
     if arg.goster:
         print(metin)
         return
