@@ -130,6 +130,16 @@ jobs:
         if: steps.is.outputs.ad != 'anlik' || steps.is.outputs.acilis == 'evet'
         run: python -m src.ileri_test.gunluk --dogrula
 
+      # Günde bir kez: bütün modeller kaydedince, eksik varsa 22:00'den sonra. Hata tahmin kayıtlarını etkilemez.
+      - name: Durum maili
+        if: always() && steps.is.outputs.ad == 'tahmin'
+        timeout-minutes: 5
+        continue-on-error: true
+        env:
+          MAIL_ADRES: ${{ secrets.MAIL_ADRES }}
+          MAIL_SIFRE: ${{ secrets.MAIL_SIFRE }}
+        run: python -m src.ileri_test.posta || echo "::warning::Durum maili gönderilemedi; sonraki çalışma tekrar dener."
+
       - name: Günlük kaydı
         if: always()
         run: tail -n 40 data/ileri_test.log || true
