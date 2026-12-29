@@ -115,6 +115,13 @@ jobs:
         continue-on-error: true
         run: python -m src.data.kap --kaydet --tahmin-oncesi || echo "::warning::KAP haberleri tahminden önce alınamadı; v3 sonraki denemeye kalır."
 
+      # v4'ün enflasyondan arındırma hesabı için; günde bir kez. Hata olursa eski veriyle devam edilir.
+      - name: Enflasyon ve faiz verisi (EVDS)
+        if: steps.is.outputs.ad == 'tahmin'
+        timeout-minutes: 3
+        continue-on-error: true
+        run: python -m src.data.makro || echo "::warning::EVDS verisi bu denemede yenilenemedi; sonraki çalışma tekrar dener."
+
       - name: Veriyi güncelle, tahmin et, kaydet, yayınla
         if: steps.is.outputs.ad == 'tahmin'
         run: python -m src.ileri_test.gunluk || echo "Tahmin bu denemede yapılamadı; yedek deneme var."
