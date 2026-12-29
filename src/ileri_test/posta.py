@@ -23,7 +23,7 @@ import pandas as pd
 
 from src import config
 from src.features.indicators import HEDEF_UFKU
-from src.ileri_test import kayit, sonuc
+from src.ileri_test import akademik, kayit, makale, sonuc
 from src.ileri_test.karsilastirma import gunluk_auc
 
 log = logging.getLogger("ileri_test")
@@ -213,12 +213,29 @@ def sirasi_mi(gun: pd.Timestamp, simdi: pd.Timestamp, kok: Path = kayit.IT_DIZIN
     return hepsi or simdi.tz_localize(None) >= gun + pd.Timedelta(hours=SON_SAAT)
 
 
-def _damgala(gun: pd.Timestamp, kok: Path = kayit.IT_DIZINI) -> None:
+def akademik_ekle(gun: pd.Timestamp, simdi: pd.Timestamp, modeller: dict, sorunlar: list[str], veri: dict, endeks, kur, makro, haberler,
+                  yazilsin: bool, kok: Path = kayit.IT_DIZINI, dizin: Path = akademik.DIZIN, rapor_yolu: Path = makale.YOL, **ek) -> tuple[str, list[Path]]:
+    """Akademik günlüğün metni ve yazılan dosyalar. Metindeki sayı uyuşmazlıkları sorunlar listesine eklenir."""
+    metin, degisen, uyari = makale.guncelle(gun, modeller, endeks, rapor_yolu, dizin=dizin)
+    sorunlar += [f"akademik rapor: {x}" for x in uyari]
+    isler = makale.cuma_isleri(gun, modeller, endeks, metin, uyari, dizin) if gun.dayofweek == 4 else []
+    dizinler = modelleri_bul(kok)
+    gunluk = akademik.rapor(gun, modeller, {ad: dizinler[ad] for ad in modeller}, sorunlar, veri, endeks, kur, makro, haberler, simdi, kok, dizin,
+                            makale_degisen=degisen, makale_isleri=isler, **ek)
+    if not yazilsin:
+        return gunluk, []
+    yol, gunluk = akademik.yaz(gun, gunluk, dizin)
+    rapor_yolu.write_text(metin, encoding="utf-8", newline="\n")
+    return gunluk, [yol, rapor_yolu]
+
+
+def _damgala(gun: pd.Timestamp, kok: Path = kayit.IT_DIZINI, ek_dosyalar: list[Path] = ()) -> None:
     yol = kok / DAMGA
     yol.write_text(f"{gun:%Y-%m-%d}\n", encoding="utf-8")
+    yollar = [str(y) for y in (yol, *ek_dosyalar)]
     if os.getenv("GITHUB_ACTIONS") != "true":
         return
-    for k in (["add", "--", str(yol)], ["commit", "-m", f"İleri test: {gun:%Y-%m-%d} durum maili gönderildi", "--", str(yol)],
+    for k in (["add", "--", *yollar], ["commit", "-m", f"İleri test: {gun:%Y-%m-%d} durum maili ve akademik günlük", "--", *yollar],
               ["pull", "--rebase", "--autostash", "origin", "main"], ["push", "origin", "HEAD"]):
         s = subprocess.run(["git", *k], cwd=config.KOK_DIZIN, capture_output=True, text=True, encoding="utf-8", timeout=180)
         if s.returncode:
@@ -240,16 +257,25 @@ def main() -> None:
     if not arg.goster and not sirasi_mi(gun, simdi):
         log.info("%s durum maili zaten gitti ya da kayıtlar bekleniyor.", gun.date())
         return
+    from src.data import kap
     from src.models import deney
-    veri, _, _, _ = deney.onbellekten_veri()
+    veri, endeks, kur, makro = deney.onbellekten_veri()
     modeller, sorunlar = durum_topla(gun, veri)
+    gunluk, dosyalar = "", []
+    try:
+        gunluk, dosyalar = akademik_ekle(gun, simdi, modeller, sorunlar, veri, endeks, kur, makro, kap.oku(), yazilsin=not arg.goster)
+    except Exception as hata:   # akademik bölüm hazırlanamasa da durum maili gider
+        log.exception("Akademik günlük hazırlanamadı.")
+        sorunlar.append(f"akademik günlük hazırlanamadı ({type(hata).__name__})")
     konu, metin, govde = icerik(gun, modeller, sorunlar, [*ayrintilar(gun, modeller), *filter(None, [varyant_tablosu(modeller)])])
+    if gunluk:
+        metin, govde = f"{metin}\n\n{gunluk}", govde + '<hr style="margin:28px 0">' + akademik.html_yap(gunluk)
     if arg.goster:
         print(metin)
         return
     gonder(konu, metin, govde, adres, sifre)
     log.info("Durum maili gönderildi: %s", konu)
-    _damgala(gun)
+    _damgala(gun, ek_dosyalar=dosyalar)
 
 
 if __name__ == "__main__":
