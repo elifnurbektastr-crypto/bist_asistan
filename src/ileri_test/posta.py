@@ -32,6 +32,7 @@ SON_GUN = 10             # "son dönem" penceresi: sonucu belli olan son 10 tahm
 ZAYIF_SIRALAMA = 0.47    # son 10 günün ortalaması bunun altındaysa uyarı (0,50 = yazı tura)
 VARYANT = "ogrenen_ozet.json"  # 5 versiyon x 4 modelin geçmiş veri denemesi (bilgisayarda hazırlanır)
 CANLI_KLASOR = {"Donmuş": "", "Günlük": "gunluk/", "Haftalık": "haftalik/", "İki haftalık": "iki_haftalik/", "Aylık": "aylik/"}
+SURUM_ADI = {k.rstrip("/"): ad for ad, k in CANLI_KLASOR.items()}
 DAMGA = "posta_son.txt"  # son mailin günü; aynı gün ikinci mail gitmesin
 
 
@@ -155,11 +156,15 @@ def ayrintilar(gun: pd.Timestamp, modeller: dict[str, dict]) -> list[tuple[str, 
             t = c[c["tahmin_tarihi"] == g]
             gunluk.setdefault(g, {"Hep yükselir": _y(t["gercek_yon"].mean()), "Ort. getiri": _g(ort[g])})[ad] = \
                 f"{_y(t['model_dogru'].mean())} (sıralama {gunluk_auc(t):.2f})".replace("0.", "0,")
-    adlar = list(modeller)
-    gun_tablo = [["Tahmin günü", "Hep yükselir", "Ort. getiri", *adlar]]
-    gun_tablo += [[f"{g:%d.%m}", v["Hep yükselir"], v["Ort. getiri"], *(v.get(a, "–") for a in adlar)] for g, v in sorted(gunluk.items(), reverse=True)[:SON_GUN]]
-    hepsi = [(f"{gun:%d.%m} sinyalleri", bugun), ("Sonucu beklenen güçlü al sinyalleri", acik),
-             ("Sonucu belli olan son günler: isabet", gun_tablo), ("Yükselir deyip düşenler (güçlü al, son 5 sonuç günü)", yanlis)]
+    gruplar = {}
+    for ad in modeller:
+        gruplar.setdefault(ad.rpartition("/")[0], []).append(ad)
+    gun_tablolari = []
+    for grup, adlar in gruplar.items():     # her versiyon ayrı tablo; 20 sütunluk tablo telefonda okunmaz
+        satirlar = [[f"{g:%d.%m}", v["Hep yükselir"], v["Ort. getiri"], *(v.get(a, "–") for a in adlar)]
+                    for g, v in sorted(gunluk.items(), reverse=True)[:SON_GUN] if any(a in v for a in adlar)]
+        gun_tablolari.append((f"Sonucu belli olan son günler: isabet ({SURUM_ADI.get(grup, grup)})", [["Tahmin günü", "Hep yükselir", "Ort. getiri", *adlar], *satirlar]))
+    hepsi = [(f"{gun:%d.%m} sinyalleri", bugun), ("Sonucu beklenen güçlü al sinyalleri", acik), *gun_tablolari, ("Yükselir deyip düşenler (güçlü al, son 5 sonuç günü)", yanlis)]
     return [(b, t) for b, t in hepsi if len(t) > 1]
 
 
@@ -175,8 +180,12 @@ def icerik(gun: pd.Timestamp, modeller: dict[str, dict], sorunlar: list[str],
             "Güçlü al: olasılık %60'ın üstü. Getirilere işlem maliyeti dahil değildir. Düşüş nedeni kesin değil, olası açıklamadır. "
             "Modellerin biten gün sayısı farklıysa isabetleri doğrudan karşılaştırılamaz. Yatırım tavsiyesi değildir.")
     liste = list(sorunlar) or ["Bütün modeller bugünü kaydetti, kayıtlar sağlam."]
-    liste += [f"{ad}: isabeti henüz boş, çünkü bir tahminin sonucu {HEDEF_UFKU} işlem günü sonra belli olur. İlk sonuç {m['ilk_sonuc']:%d.%m} akşamı beklenir (tatil varsa kayar)."
-              for ad, m in modeller.items() if m["gun"] == 0]
+    bos = {}
+    for ad, m in modeller.items():
+        if m["gun"] == 0:
+            bos.setdefault(m["ilk_sonuc"], []).append(ad)
+    liste += [f"{', '.join(adlar)}: isabeti henüz boş, çünkü bir tahminin sonucu {HEDEF_UFKU} işlem günü sonra belli olur. İlk sonuç {g:%d.%m} akşamı beklenir (tatil varsa kayar)."
+              for g, adlar in bos.items()]
     metin = "\n".join([konu, "", *(f"- {x}" for x in liste), "", "Canlı test", " | ".join(bas), *(" | ".join(r) for r in satir),
                        *(x for b, t in ekler for x in ["", b, *(" | ".join(r) for r in t)]), "", not_])
     h = html.escape
@@ -216,12 +225,14 @@ def sirasi_mi(gun: pd.Timestamp, simdi: pd.Timestamp, kok: Path = kayit.IT_DIZIN
 def akademik_ekle(gun: pd.Timestamp, simdi: pd.Timestamp, modeller: dict, sorunlar: list[str], veri: dict, endeks, kur, makro, haberler,
                   yazilsin: bool, kok: Path = kayit.IT_DIZINI, dizin: Path = akademik.DIZIN, rapor_yolu: Path = makale.YOL, **ek) -> tuple[str, list[Path]]:
     """Akademik günlüğün metni ve yazılan dosyalar. Metindeki sayı uyuşmazlıkları sorunlar listesine eklenir."""
+    kopyalar = {ad: m for ad, m in modeller.items() if "/" in ad}
+    modeller = {ad: m for ad, m in modeller.items() if "/" not in ad}      # günlüğün ana bölümleri dondurulmuş modeller içindir
     metin, degisen, uyari = makale.guncelle(gun, modeller, endeks, rapor_yolu, dizin=dizin)
     sorunlar += [f"akademik rapor: {x}" for x in uyari]
     isler = makale.cuma_isleri(gun, modeller, endeks, metin, uyari, dizin) if gun.dayofweek == 4 else []
     dizinler = modelleri_bul(kok)
     gunluk = akademik.rapor(gun, modeller, {ad: dizinler[ad] for ad in modeller}, sorunlar, veri, endeks, kur, makro, haberler, simdi, kok, dizin,
-                            makale_degisen=degisen, makale_isleri=isler, **ek)
+                            makale_degisen=degisen, makale_isleri=isler, kopyalar=kopyalar, **ek)
     if not yazilsin:
         return gunluk, []
     yol, gunluk = akademik.yaz(gun, gunluk, dizin)

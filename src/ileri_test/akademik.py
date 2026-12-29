@@ -364,13 +364,37 @@ def haftalik(gun, modeller, endeks, dizin, makale_isleri: list[str]) -> list[str
 
 # --- Rapor ------------------------------------------------------------------------------------------------------------
 
+def ogrenen_kopyalar(gun, kopyalar, modeller, endeks, kok: Path) -> list[str]:
+    """Yeniden eğitilen kopyaların deneme kaydı; donmuş modelle yalnız ortak biten günlerde karşılaştırılır."""
+    if not kopyalar:
+        return []
+    satir = []
+    for ad, m in kopyalar.items():
+        yol = kok / ad / "model_surumu.json"
+        b = json.loads(yol.read_text(encoding="utf-8")) if yol.exists() else {}
+        t = m["sonuc"][m["sonuc"]["tahmin_tarihi"] == gun]
+        x, ana = bitenler(m["sonuc"], gun), modeller.get(ad.split("/")[-1])
+        dn = bitenler(ana["sonuc"], gun) if ana else x.iloc[0:0]
+        ortak = set(x["tahmin_tarihi"]) & set(dn["tahmin_tarihi"])
+        sonuc = ["yok"] * 5
+        if ortak:
+            q, r = (olc(z[z["tahmin_tarihi"].isin(ortak)], endeks) for z in (x, dn))
+            sonuc = [q["gun"], y(q["dogruluk"]), y(r["dogruluk"]), s(q["auc"], 3), s(r["auc"], 3)]
+        satir.append([ad, b.get("donem_basi", "yok"), b.get("egitim_son_tarih", "yok"), b.get("egitim_satir", "yok"),
+                      int((t["sinyal"] == "güçlü al").sum()) if len(t) else yok("bugün kayıt yok"), *sonuc])
+    return ["## Öğrenen kopyalar (deneme)", "",
+            "Dondurulmuş modellerin düzenli yeniden eğitilen kopyalarıdır; onların yerine geçmez. Karşılaştırma yalnız ortak biten günlerdedir.", "",
+            *tablo(["Kopya", "Dönem başı", "Eğitim sonu", "Eğitim satırı", "Güçlü al (bugün)", "Ortak biten gün", "Doğruluk", "Donmuş doğruluk", "Günlük AUC", "Donmuş AUC"], satir)]
+
+
 def rapor(gun, modeller, dizinler, sorunlar, veri, endeks, kur, makro, haberler, simdi, kok: Path = kayit.IT_DIZINI, dizin: Path = DIZIN,
-          referans: Path = config.REFERANS_DIZINI, commitler: list[str] | None = None, makale_degisen: list[str] = (), makale_isleri: list[str] = ()) -> str:
+          referans: Path = config.REFERANS_DIZINI, commitler: list[str] | None = None, makale_degisen: list[str] = (), makale_isleri: list[str] = (),
+          kopyalar: dict[str, dict] | None = None) -> str:
     """Günün raporu (markdown). Fiyat verisi rapor gününden sonrasını içeriyorsa kesilir."""
     veri = {k: d.loc[:gun] for k, d in veri.items()}
     b5, o = birikimli(gun, modeller, endeks)
     c = [f"# Akademik günlük: {gun:%d.%m.%Y}", "", *kunye(gun, modeller, dizinler, endeks, simdi), *veri_durumu(gun, modeller, dizinler, veri, endeks, makro, haberler, sorunlar, kok, referans),
-         *tahminler(gun, modeller), *bugun_sonuclanan(gun, modeller, endeks), *b5, *piyasa(gun, veri, endeks, kur, makro, referans),
+         *tahminler(gun, modeller), *bugun_sonuclanan(gun, modeller, endeks), *b5, *ogrenen_kopyalar(gun, kopyalar, modeller, endeks, kok), *piyasa(gun, veri, endeks, kur, makro, referans),
          *gelistirme(gun, dizin, gunun_commitleri(gun) if commitler is None else commitler), *makale_notu(gun, modeller, o, endeks)]
     if gun.dayofweek == 4:
         c += haftalik(gun, modeller, endeks, dizin, list(makale_isleri))

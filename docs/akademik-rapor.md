@@ -137,9 +137,11 @@ Kural ve dil modeli etiketlerinin günlük AUC katkısı +0,08 [−0,26; +0,43] 
 
 Bilanço bilgisinin v3'e katkısı ilk denemede −0,22 [−1,01; +0,54], tam yayın tarihleriyle yapılan tekrarda −0,05 [−0,75; +0,66] bulundu. **Karar:** Önce canlıya alınmaması, ardından karşılaştırma amacıyla v4 olarak paralel izlenmesi kararlaştırıldı.
 
-### 5.6 Öğrenen kopyalar (25.12.2026'dan beri, sürüyor)
+### 5.6 Öğrenen kopyalar (25-30.12.2026)
 
-Dört modelin kopyalarının günlük, haftalık, iki haftalık ve aylık yeniden eğitilmesi, önceden yazılmış ölçütle sınanmaktadır. İlk tasarımda aynı sıklıktaki dört model bütün hatalarını paylaştı; tamamlanan üç sıklıkta donmuş modele göre günlük AUC farkı aylık +0,10 [−0,26; +0,47], iki haftalık +0,12 [−0,26; +0,51] ve haftalık +0,02 [−0,36; +0,39] oldu; iyileşme gösterilemedi. 29.12.2026'da paylaşım kuralı değiştirildi: her model yalnız kendi kullandığı bilgi alanıyla ilgili sonuçlardan öğrenmektedir. Bu değişiklik ilk tasarımın sonuçları görüldükten sonra yapıldı.
+Dört modelin kopyalarının günlük, haftalık, iki haftalık ve aylık yeniden eğitilmesi, önceden yazılmış ölçütle sınandı. İlk tasarımda aynı sıklıktaki dört model bütün hatalarını paylaştı; tamamlanan üç sıklıkta donmuş modele göre günlük AUC farkı aylık +0,10 [−0,26; +0,47], iki haftalık +0,12 [−0,26; +0,51] ve haftalık +0,02 [−0,36; +0,39] oldu; iyileşme gösterilemedi. 29.12.2026'da paylaşım kuralı değiştirildi: her model yalnız kendi kullandığı bilgi alanıyla ilgili sonuçlardan öğrenmektedir. Bu değişiklik ilk tasarımın sonuçları görüldükten sonra yapıldı.
+
+30.12.2026'da tamamlanan alan bazlı tasarımda dört modelin ortalama günlük AUC farkı (×100; %95 aralık) günlük +0,18 [−0,22; +0,57], haftalık +0,20 [−0,17; +0,57], iki haftalık +0,24 [−0,13; +0,61] ve aylık +0,18 [−0,16; +0,54] oldu. Önceden belirlenen ölçüt (11 karşılaştırma için %99,55 aralığın alt ucunun sıfırı aşması) hiçbir sıklıkta sağlanmadı. Derssiz yeniden eğitime göre farklar +0,04 ile +0,09 arasında kaldı ve aralıkları sıfırı içerdi. Kopyalar dondurulmuş modellerin yerine geçmedi; 30.12.2026'da ayrı kayıt zincirleriyle canlı denemeye alındı.
 
 ### 5.7 Günlük gelişim kaydı
 
@@ -218,7 +220,7 @@ Yalnız ortak biten günler (adil karşılaştırma):
 
 **AS4.** Canlı dönem henüz kısadır. Tablo 5 ve 6'daki sayılar bu soruyu yanıtlamak için yeterli değildir.
 
-**AS5.** Deneme sürmektedir; tamamlanan ilk tasarımda iyileşme gösterilemedi.
+**AS5.** Yeniden eğitimin ve geçmiş sonuçlara ağırlık verilmesinin iyileşme sağladığı gösterilemedi; bütün farkların aralığı sıfırı içerdi. Eğitim sıklıkları arasında da ayırt edilebilir bir fark bulunmadı. v4'teki artış diğer modellerden büyük göründü, ancak tek model karşılaştırması önceden planlanmamıştı ve aralığı sıfırı içerdi.
 
 **Literatürle karşılaştırma.** Zayıf öngörülebilirlik, hisse getirilerinde düşük açıklama gücü bildiren Gu vd. (2020) ile ve endeks düzeyinde rassal yürüyüşü reddetmeyen Özdemir (2022) ile uyumludur. Kılıç vd. (2014) ile Büyükkör ve Doğan (2024) belirgin biçimde yüksek doğruluk bildirdi. Hedefin endeks olması, gözlemlerin rastgele ayrılması veya fiyatların önceden düzgünleştirilmesi bu farkı açıklayabilir; bu olasılıklar burada sınanmadı.
 
@@ -235,6 +237,7 @@ Yalnız ortak biten günler (adil karşılaştırma):
 - **Çoklu deneme:** Aynı geçmiş dönemde çok sayıda model ve özellik kümesi denendi. En iyi görünen sonuç şansla ortaya çıkmış olabilir.
 - **Farklı eğitim dönemleri:** v1-v2 2015'ten, v3-v4 2020'den itibaren eğitildi.
 - **Model boyutu dışındaki farklar:** v3 ve v4 "güçlü al" eşiğini daha sık aşar; sinyal sayıları modeller arasında doğrudan karşılaştırılamaz.
+- **Sayısal hassasiyet:** Eğitim verisindeki çok küçük yuvarlama farkları tek bir tahmini 4-5 puan değiştirebilmektedir. Tek hisselik olasılıklar bu belirsizlikle okunmalıdır.
 - **İşlem gerçekliği:** Açılış fiyatından işlem yapılabildiği varsayıldı; likidite ve fiyat limitleri modellenmedi.
 
 ## 9. Sonuç ve Sonraki Adımlar
@@ -243,7 +246,7 @@ Bu aşamada, incelenen modellerin beş günlük yönü basit kuraldan daha doğr
 
 | Tarih | Planlanan iş |
 |---|---|
-| Aralık 2026 sonu | Alan bazlı öğrenen kopyaların geçmiş denemesinin tamamlanması |
+| 30.12.2026'dan itibaren | Öğrenen kopyaların canlı denemesi; 30 biten günden önce yorumlanmayacak |
 | 28.12.2026'dan itibaren | v1-v3'ün ilk beş ortak gününün düzgün çalışma yönünden incelenmesi |
 | Ocak 2027 | v4 dahil ortak gün karşılaştırması |
 | Her cuma | Özet, tartışma ve sınırlılıkların gözden geçirilmesi |
@@ -340,4 +343,4 @@ Farklar günlük AUC ×100 birimindedir; köşeli parantezler %95 güven aralı�
 | 16.12.2026 | Değerleme özellikleri, 428 hisseyle eğitim, 81 hissede test | 2019-2026 | +0,33 [−0,09; +0,76] | Katkı gösterilemedi |
 | 16.12.2026 | Bütün BIST ile eğitim, 81 hissede test | 2019-2026 | +0,38 [−0,02; +0,77] | Katkı gösterilemedi |
 | 25-28.12.2026 | Öğrenen kopyalar, ortak hata defteri | 2021-2026 | Aylık +0,10 [−0,26; +0,47]; iki haftalık +0,12 [−0,26; +0,51]; haftalık +0,02 [−0,36; +0,39] | Tasarım bırakıldı |
-| 29.12.2026 | Öğrenen kopyalar, alan bazlı ders | 2021-2026 | Sürüyor | Devam |
+| 29-30.12.2026 | Öğrenen kopyalar, alan bazlı ders | 2021-2026 | Günlük +0,18 [−0,22; +0,57]; haftalık +0,20 [−0,17; +0,57]; iki haftalık +0,24 [−0,13; +0,61]; aylık +0,18 [−0,16; +0,54] | Ölçüt sağlanmadı; canlı denemede izleniyor |

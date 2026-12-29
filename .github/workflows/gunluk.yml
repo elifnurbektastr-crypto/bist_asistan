@@ -137,6 +137,22 @@ jobs:
         if: steps.is.outputs.ad != 'anlik' || steps.is.outputs.acilis == 'evet'
         run: python -m src.ileri_test.gunluk --dogrula
 
+      # Deneme: v1-v4'ün düzenli yeniden eğitilen kopyaları. v1-v4 kaydından sonra, günde bir kez.
+      # Hata olursa dondurulmuş modellerin kaydı etkilenmez; sonraki çalışma tekrar dener.
+      - name: Eğitim tabanı (önbellek; her akşam yeniden indirilmesin)
+        if: steps.is.outputs.ad == 'tahmin'
+        continue-on-error: true
+        uses: actions/cache@v4
+        with:
+          path: data/ogrenen/taban_*.parquet
+          key: ogrenen-taban-${{ hashFiles('ileri_test/ogrenen_taban.json') }}
+
+      - name: Öğrenen kopyalar (eğit, tahmin et, kaydet)
+        if: steps.is.outputs.ad == 'tahmin'
+        timeout-minutes: 18
+        continue-on-error: true
+        run: python -m src.ileri_test.ogrenen || echo "::warning::Öğrenen kopyalar bu denemede kaydedilemedi; sonraki çalışma tekrar dener."
+
       # Günde bir kez: bütün modeller kaydedince, eksik varsa 22:00'den sonra. Hata tahmin kayıtlarını etkilemez.
       - name: Durum maili
         if: always() && steps.is.outputs.ad == 'tahmin'

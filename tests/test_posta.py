@@ -137,4 +137,4 @@ def test_ayrintilar_sinyal_acik_ve_yanlis_nedeni(tmp_path, veri):
 
 def test_sonucu_olmayan_model_aciklanir(kok, veri):
     m, s = posta.durum_topla(GUN, veri, kok)
-    assert "v2: isabeti henüz boş" in posta.icerik(GUN, m, s)[1] and "04.01" in posta.icerik(GUN, m, s)[1]
+    assert "v1, v2, haftalik/v1: isabeti henüz boş" in posta.icerik(GUN, m, s)[1] and "04.01" in posta.icerik(GUN, m, s)[1]

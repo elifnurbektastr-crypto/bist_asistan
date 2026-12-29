@@ -1,5 +1,5 @@
 {
- "hazirlanma": "28.12.2026 15:53",
+ "hazirlanma": "30.12.2026 00:27",
  "varyantlar": [
   {
    "versiyon": "Donmuş",
@@ -44,162 +44,162 @@
   {
    "versiyon": "Günlük",
    "model": "v1",
-   "durum": "sırada",
-   "isabet": null,
-   "hep_yukselir": null,
-   "fark": null,
-   "siralama": null,
-   "guclu_isabet": null
+   "durum": "bitti",
+   "isabet": 0.5282623632128434,
+   "hep_yukselir": 0.5300219529770583,
+   "fark": 0.0008965528798619005,
+   "siralama": 0.5200995391193195,
+   "guclu_isabet": 0.5753339546442995
   },
   {
    "versiyon": "Günlük",
    "model": "v2",
-   "durum": "sırada",
-   "isabet": null,
-   "hep_yukselir": null,
-   "fark": null,
-   "siralama": null,
-   "guclu_isabet": null
+   "durum": "bitti",
+   "isabet": 0.5284802171836509,
+   "hep_yukselir": 0.5300219529770583,
+   "fark": 0.00014244298091259378,
+   "siralama": 0.5226275568108218,
+   "guclu_isabet": 0.5685112819866381
   },
   {
    "versiyon": "Günlük",
    "model": "v3",
-   "durum": "sırada",
-   "isabet": null,
-   "hep_yukselir": null,
-   "fark": null,
-   "siralama": null,
-   "guclu_isabet": null
+   "durum": "bitti",
+   "isabet": 0.5192214234243293,
+   "hep_yukselir": 0.5300219529770583,
+   "fark": -6.7031991017652e-05,
+   "siralama": 0.5237694790072273,
+   "guclu_isabet": 0.5540416692124397
   },
   {
    "versiyon": "Günlük",
    "model": "v4",
-   "durum": "sırada",
-   "isabet": null,
-   "hep_yukselir": null,
-   "fark": null,
-   "siralama": null,
-   "guclu_isabet": null
+   "durum": "bitti",
+   "isabet": 0.5136996631642451,
+   "hep_yukselir": 0.5300219529770583,
+   "fark": -0.003854339483518543,
+   "siralama": 0.5279154069131674,
+   "guclu_isabet": 0.542091760634807
   },
   {
    "versiyon": "Haftalık",
    "model": "v1",
    "durum": "bitti",
-   "isabet": 0.5250113116484842,
+   "isabet": 0.5282791212105977,
    "hep_yukselir": 0.5300219529770583,
-   "fark": -0.0023544986844972193,
-   "siralama": 0.5186296798430711,
-   "guclu_isabet": 0.5575248281130634
+   "fark": 0.000913310877616258,
+   "siralama": 0.5203726528322484,
+   "guclu_isabet": 0.5720616163747626
   },
   {
    "versiyon": "Haftalık",
    "model": "v2",
    "durum": "bitti",
-   "isabet": 0.5271898513565599,
+   "isabet": 0.5304073869254101,
    "hep_yukselir": 0.5300219529770583,
-   "fark": -0.001147922846178373,
-   "siralama": 0.5221523203171451,
-   "guclu_isabet": 0.5607720396452791
+   "fark": 0.0020696127226718097,
+   "siralama": 0.5231740106573295,
+   "guclu_isabet": 0.5728942368587714
   },
   {
    "versiyon": "Haftalık",
    "model": "v3",
    "durum": "bitti",
-   "isabet": 0.5162887738173043,
+   "isabet": 0.5194225193973824,
    "hep_yukselir": 0.5300219529770583,
-   "fark": -0.0029996815980426472,
-   "siralama": 0.5215669804555177,
-   "guclu_isabet": 0.5473079291236231
+   "fark": 0.00013406398203541503,
+   "siralama": 0.5234402017869362,
+   "guclu_isabet": 0.5506459012435108
   },
   {
    "versiyon": "Haftalık",
    "model": "v4",
    "durum": "bitti",
-   "isabet": 0.5105826755819215,
+   "isabet": 0.513540462185578,
    "hep_yukselir": 0.5300219529770583,
-   "fark": -0.006971327065842137,
-   "siralama": 0.5257526482573193,
-   "guclu_isabet": 0.5374057606804562
+   "fark": -0.004013540462185605,
+   "siralama": 0.5281467281554175,
+   "guclu_isabet": 0.5418561268508802
   },
   {
    "versiyon": "İki haftalık",
    "model": "v1",
    "durum": "bitti",
-   "isabet": 0.5252710606136779,
+   "isabet": 0.5285304911769142,
    "hep_yukselir": 0.5300219529770583,
-   "fark": -0.002094749719303568,
-   "siralama": 0.5200493837550296,
-   "guclu_isabet": 0.5535307517084282
+   "fark": 0.0011646808439327305,
+   "siralama": 0.521847555853728,
+   "guclu_isabet": 0.568444491570353
   },
   {
    "versiyon": "İki haftalık",
    "model": "v2",
    "durum": "bitti",
-   "isabet": 0.5265362894441372,
+   "isabet": 0.5301895329546026,
    "hep_yukselir": 0.5300219529770583,
-   "fark": -0.0018014847586010907,
-   "siralama": 0.52385107905978,
-   "guclu_isabet": 0.5543328748280605
+   "fark": 0.0018517587518642742,
+   "siralama": 0.5240831754813846,
+   "guclu_isabet": 0.5659846547314578
   },
   {
    "versiyon": "İki haftalık",
    "model": "v3",
    "durum": "bitti",
-   "isabet": 0.5147637960216513,
+   "isabet": 0.5168417877432004,
    "hep_yukselir": 0.5300219529770583,
-   "fark": -0.004524659393695618,
-   "siralama": 0.5209914129420814,
-   "guclu_isabet": 0.5396259418729817
+   "fark": -0.0024466676721465186,
+   "siralama": 0.5223268634123,
+   "guclu_isabet": 0.5430227643258257
   },
   {
    "versiyon": "İki haftalık",
    "model": "v4",
    "durum": "bitti",
-   "isabet": 0.508806327819952,
+   "isabet": 0.5102558946257101,
    "hep_yukselir": 0.5300219529770583,
-   "fark": -0.00874767482781158,
-   "siralama": 0.5272282265815389,
-   "guclu_isabet": 0.5279438043009428
+   "fark": -0.007298108022053551,
+   "siralama": 0.5284046347502045,
+   "guclu_isabet": 0.5313145985809263
   },
   {
    "versiyon": "Aylık",
    "model": "v1",
    "durum": "bitti",
-   "isabet": 0.525664873560907,
+   "isabet": 0.5284467011881421,
    "hep_yukselir": 0.5300219529770583,
-   "fark": -0.0017009367720745017,
-   "siralama": 0.5203433807256433,
-   "guclu_isabet": 0.5634477254588987
+   "fark": 0.00108089085516061,
+   "siralama": 0.5220572536563252,
+   "guclu_isabet": 0.5728134190175362
   },
   {
    "versiyon": "Aylık",
    "model": "v2",
    "durum": "bitti",
-   "isabet": 0.5282958792083522,
+   "isabet": 0.5307425468804987,
    "hep_yukselir": 0.5300219529770583,
-   "fark": -4.189499438611577e-05,
-   "siralama": 0.5243957953639823,
-   "guclu_isabet": 0.5690578158458244
+   "fark": 0.002404772677760403,
+   "siralama": 0.5238120097711444,
+   "guclu_isabet": 0.5739976022379113
   },
   {
    "versiyon": "Aylık",
    "model": "v3",
    "durum": "bitti",
-   "isabet": 0.5162636368206727,
+   "isabet": 0.5189532954602584,
    "hep_yukselir": 0.5300219529770583,
-   "fark": -0.0030248185946742945,
-   "siralama": 0.5215805458303787,
-   "guclu_isabet": 0.5409072498987444
+   "fark": -0.0003351599550885931,
+   "siralama": 0.5219346727881058,
+   "guclu_isabet": 0.5429795967644573
   },
   {
    "versiyon": "Aylık",
    "model": "v4",
    "durum": "bitti",
-   "isabet": 0.5082533138940559,
+   "isabet": 0.5080354599232484,
    "hep_yukselir": 0.5300219529770583,
-   "fark": -0.009300688753707709,
-   "siralama": 0.5251166120599571,
-   "guclu_isabet": 0.5402095694988006
+   "fark": -0.009518542724515244,
+   "siralama": 0.5266671351622246,
+   "guclu_isabet": 0.5449213078575992
   }
  ]
 }

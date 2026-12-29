@@ -139,3 +139,19 @@ def test_makale_kurallari():
 def test_html_tablo_ve_kacis():
     h = akademik.html_yap("# B\n\n- a **b** <x>\n\n| A | B |\n|---|---|\n| 1 | `c` |\n")
     assert h.count("<tr>") == 2 and "<b>b</b>" in h and "&lt;x&gt;" in h and h.count("<ul>") == h.count("</ul>") == 1 and h.count("<table") == h.count("</table>") == 1
+
+
+def test_kopyalar_ayri_bolumde(ortam):
+    """Kopyalar ana tablolara karışmaz; donmuş modelle ortak günlerde karşılaştırılır."""
+    kok = ortam["kok"]
+    for d in pd.bdate_range("2026-12-14", GUN):
+        kayit.tahmin_kaydet(pd.read_csv(kok / "v3" / "tahminler" / f"{d:%Y-%m-%d}.csv"), d, "haftalik/v3", simdi=_z(f"{d:%Y-%m-%d} 19:45"), dizin=kok / "haftalik" / "v3")
+    ortam["modeller"], _ = posta.durum_topla(GUN, ortam["veri"], kok)
+    m, _ = posta.akademik_ekle(yazilsin=False, **ortam)
+    satir = [x for x in m.splitlines() if x.startswith("| haftalik/v3 |")]
+    assert len(satir) == 1 and "## Öğrenen kopyalar (deneme)" in m
+    h = [x.strip() for x in satir[0].split("|")]
+    assert h[6] == "4" and h[7] == h[8] and h[9] == h[10]          # aynı tahminler, aynı ölçüler
+    assert "v1, v2, v3, v4 modellerinin" in m
+    ekler = posta.ayrintilar(GUN, ortam["modeller"])
+    assert [b for b, _ in ekler if "isabet (" in b] == ["Sonucu belli olan son günler: isabet (Donmuş)", "Sonucu belli olan son günler: isabet (Haftalık)"]
