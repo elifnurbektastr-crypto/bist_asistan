@@ -1,0 +1,24 @@
+{
+  "surum": "gunluk/v1",
+  "donem_basi": "2026-12-29",
+  "egitim_son_tarih": "2026-12-18",
+  "egitim_satir": 231332,
+  "sha256": "22c9841d6de1a26dea7d2c52b9ecb533ee3990c4a99936e4386058e5b0ef358a",
+  "ozellikler": [
+    "getiri_1",
+    "getiri_5",
+    "getiri_20",
+    "getiri_60",
+    "volatilite_20",
+    "volatilite_60",
+    "vol_orani",
+    "ma20_uzaklik",
+    "ma50_uzaklik",
+    "ma20_ma50",
+    "rsi_14",
+    "hacim_orani",
+    "gun_ici_aralik",
+    "goreli_getiri_20"
+  ],
+  "guclu_sinyal_esigi": 0.6
+}
