@@ -38,7 +38,7 @@ def canli_sayilar(gun: pd.Timestamp, modeller: dict, o: dict) -> dict[str, tuple
         q = o.get(ad)
         ar = a.auc_araligi(q["auc_gunluk"]) if q else None
         c |= {f"{ad}.gun": (q["gun"] if q else 0, 0), f"{ad}.tahmin": (q["tahmin"] if q else 0, 0)}
-        for k in ("dogruluk", "hep_yukselir", "auc", "guclu_isabet"):
+        for k in ("dogruluk", "hep_yukselir", "hep_duser", "auc", "guclu_isabet"):
             c[f"{ad}.{k}"] = (100 * q[k] if q else None, 1)
         c |= {f"{ad}.auc_alt": (100 * ar[0] if ar else None, 1), f"{ad}.auc_ust": (100 * ar[1] if ar else None, 1)}
     return c
