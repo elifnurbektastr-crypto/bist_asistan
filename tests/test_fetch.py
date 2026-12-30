@@ -101,6 +101,19 @@ def test_tatil_satirlari_atilir_kur_serisine_dokunulmaz(yf_ornek):
     assert len(tatil_satirlarini_at(kur)) == len(kur)
 
 
+def test_islemleri_iptal_edilen_gun_atilir_kurda_kalir(yf_ornek):
+    """8.2.2023'te borsadaki işlemler iptal edildi; Yahoo o günü küçük bir hacimle veriyor."""
+    from src.data.fetch import tatil_satirlarini_at
+    df = standartlastir(yf_ornek)
+    iptal = pd.Timestamp("2023-02-08")
+    df.index = pd.DatetimeIndex([iptal - pd.Timedelta(days=1), iptal, *pd.bdate_range("2023-02-15", periods=len(df) - 2)], name="tarih")
+    df["hacim"] = 1000.0
+    df.loc[iptal, "hacim"] = 57
+    temiz = tatil_satirlarini_at(df)
+    assert iptal not in temiz.index and len(temiz) == len(df) - 1
+    assert iptal in tatil_satirlarini_at(df.assign(hacim=0.0)).index   # döviz piyasası o gün açıktı
+
+
 def test_endeksin_hacmi_gelmemis_son_gunu_atilmaz(yf_ornek):
     """Yahoo endeks hacmini geç dolduruyor: son gün korunur, aradaki tatil yine atılır."""
     from src.data.fetch import tatil_satirlarini_at

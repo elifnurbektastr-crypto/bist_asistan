@@ -23,6 +23,8 @@ YF_SUTUNLARI = ["Open", "High", "Low", "Close", "Adj Close", "Volume", "Dividend
 FIYAT_KLASORU = "fiyat"
 HACIM_SINIRI = 2 ** 31   # Yahoo bu sayıyı aşan günlük hacmi 0 veriyor
 TASMA_GORULENLER = {"SASA.IS", "PAHOL.IS", "CANTE.IS", "TSKB.IS", "YKBNK.IS"}   # 30.12.2026 taraması
+# Borsanın işlemlerini iptal ettiği günler; Yahoo bunları birkaç lotluk hacimle gerçek gün gibi veriyor.
+IPTAL_EDILEN_GUNLER = pd.DatetimeIndex(["2023-02-08"])   # deprem: pay piyasası 15.02.2023'te yeniden açıldı
 ARTIMLI_ORTUSME_GUNU = 10   # artımlı güncellemede geriye doğru tekrar indirilen gün sayısı
 DEVRE_KESICI = 3            # üst üste bu kadar sembol gelmezse indirmeyi durdur
 
@@ -103,7 +105,7 @@ def tasma_onarimi_gerekli_mi(sembol: str, df: pd.DataFrame) -> bool:
 
 
 def tatil_satirlarini_at(df: pd.DataFrame, son_satiri_koru: bool = False) -> pd.DataFrame:
-    """Hacmi sıfır olan günleri atar (resmi tatiller, işlem durdurmaları).
+    """Hacmi sıfır olan günleri (resmi tatiller, işlem durdurmaları) ve işlemleri iptal edilen günleri atar.
 
     Hacmi 0 görünüp fiyatı oynamış günler tatil değildir, korunur (hacim_tasmasini_isle).
 
@@ -122,7 +124,7 @@ def tatil_satirlarini_at(df: pd.DataFrame, son_satiri_koru: bool = False) -> pd.
     gecerli = df["hacim"] > 0
     if son_satiri_koru:
         gecerli.iloc[-1] = True
-    return df[gecerli]
+    return df[gecerli & ~df.index.isin(IPTAL_EDILEN_GUNLER)]
 
 
 def elle_duzeltmeleri_uygula(df: pd.DataFrame, duzeltmeler: pd.DataFrame) -> pd.DataFrame:
