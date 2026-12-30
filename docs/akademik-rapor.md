@@ -2,7 +2,9 @@
 
 *Taslak. Canlı sayıların son güncellemesi: <!--c:tarih-->29.12.2026<!--/-->. Ön bulgular içerir; hakem değerlendirmesinden geçmemiştir.*
 
-Yazar: ELİFNUR DOLDURACAK (ad, kurum, iletişim)
+Yazar: Elifnur Bektaş, İstanbul Gedik Üniversitesi, Yönetim Bilişim Sistemleri Bölümü (lisans öğrencisi, 2. sınıf)
+
+İletişim: elifnurbektas.tr@gmail.com, https://github.com/elifnurbektastr-crypto
 
 ## 1. Özet
 
@@ -141,7 +143,7 @@ Bilanço bilgisinin v3'e katkısı ilk denemede −0,22 [−1,01; +0,54], tam ya
 
 Dört modelin kopyalarının günlük, haftalık, iki haftalık ve aylık yeniden eğitilmesi, önceden yazılmış ölçütle sınandı. İlk tasarımda aynı sıklıktaki dört model bütün hatalarını paylaştı; tamamlanan üç sıklıkta donmuş modele göre günlük AUC farkı aylık +0,10 [−0,26; +0,47], iki haftalık +0,12 [−0,26; +0,51] ve haftalık +0,02 [−0,36; +0,39] oldu; iyileşme gösterilemedi. 29.12.2026'da paylaşım kuralı değiştirildi: her model yalnız kendi kullandığı bilgi alanıyla ilgili sonuçlardan öğrenmektedir. Bu değişiklik ilk tasarımın sonuçları görüldükten sonra yapıldı.
 
-30.12.2026'da tamamlanan alan bazlı tasarımda dört modelin ortalama günlük AUC farkı (×100; %95 aralık) günlük +0,18 [−0,22; +0,57], haftalık +0,20 [−0,17; +0,57], iki haftalık +0,24 [−0,13; +0,61] ve aylık +0,18 [−0,16; +0,54] oldu. Önceden belirlenen ölçüt (11 karşılaştırma için %99,55 aralığın alt ucunun sıfırı aşması) hiçbir sıklıkta sağlanmadı. Derssiz yeniden eğitime göre farklar +0,04 ile +0,09 arasında kaldı ve aralıkları sıfırı içerdi. Kopyalar dondurulmuş modellerin yerine geçmedi; 30.12.2026'da ayrı kayıt zincirleriyle canlı denemeye alındı.
+30.12.2026'da tamamlanan alan bazlı tasarımda dört modelin ortalama günlük AUC farkı (×100; %95 aralık) günlük +0,18 [−0,22; +0,57], haftalık +0,20 [−0,17; +0,57], iki haftalık +0,24 [−0,13; +0,61] ve aylık +0,18 [−0,16; +0,54] oldu. Önceden belirlenen ölçüt (11 karşılaştırma için %99,55 aralığın alt ucunun sıfırı aşması) hiçbir sıklıkta sağlanmadı. Derssiz yeniden eğitime göre farklar +0,04 ile +0,09 arasında kaldı ve aralıkları sıfırı içerdi. İlk tasarıma göre farklar aylık +0,08 [−0,05; +0,20], iki haftalık +0,11 [−0,01; +0,24] ve haftalık +0,18 [+0,05; +0,30] oldu; günlük sıklık ilk tasarımda denenmedi. Haftalık farkın %95 aralığı sıfırın üstünde kaldı, ancak %99,55 aralığı [−0,00; +0,37] sıfırı içerdi. Kopyalar dondurulmuş modellerin yerine geçmedi; 30.12.2026'da ayrı kayıt zincirleriyle canlı denemeye alındı.
 
 ### 5.7 Günlük gelişim kaydı
 
@@ -220,7 +222,7 @@ Yalnız ortak biten günler (adil karşılaştırma):
 
 **AS4.** Canlı dönem henüz kısadır. Tablo 5 ve 6'daki sayılar bu soruyu yanıtlamak için yeterli değildir.
 
-**AS5.** Yeniden eğitimin ve geçmiş sonuçlara ağırlık verilmesinin iyileşme sağladığı gösterilemedi; bütün farkların aralığı sıfırı içerdi. Eğitim sıklıkları arasında da ayırt edilebilir bir fark bulunmadı. v4'teki artış diğer modellerden büyük göründü, ancak tek model karşılaştırması önceden planlanmamıştı ve aralığı sıfırı içerdi.
+**AS5.** Yeniden eğitimin ve geçmiş sonuçlara ağırlık verilmesinin iyileşme sağladığı gösterilemedi; donmuş modele göre bütün farkların %95 aralığı sıfırı içerdi. Alan bazlı paylaşım haftalık sıklıkta ilk tasarımdan daha iyi göründü, ancak bu fark sıkı aralıkta ayırt edilemedi. Eğitim sıklıkları arasında da ayırt edilebilir bir fark bulunmadı. v4'teki artış diğer modellerden büyük göründü, ancak tek model karşılaştırması önceden planlanmamıştı ve aralığı sıfırı içerdi.
 
 **Literatürle karşılaştırma.** Zayıf öngörülebilirlik, hisse getirilerinde düşük açıklama gücü bildiren Gu vd. (2020) ile ve endeks düzeyinde rassal yürüyüşü reddetmeyen Özdemir (2022) ile uyumludur. Kılıç vd. (2014) ile Büyükkör ve Doğan (2024) belirgin biçimde yüksek doğruluk bildirdi. Hedefin endeks olması, gözlemlerin rastgele ayrılması veya fiyatların önceden düzgünleştirilmesi bu farkı açıklayabilir; bu olasılıklar burada sınanmadı.
 
@@ -255,10 +257,10 @@ Bu aşamada, incelenen modellerin beş günlük yönü basit kuraldan daha doğr
 ## 10. Beyanlar
 
 - **Veri ve kod erişimi:** Kod, dondurulmuş modeller ve günlük tahmin kayıtları https://github.com/elifnurbektastr-crypto/bist_asistan adresinde açıktır. Ham fiyat verisi kaynak koşulları nedeniyle depoda yer almaz.
-- **Yapay zekâ kullanımı:** Kodun ve bu taslağın yazımında yapay zekâ aracı (Claude) kullanıldı. Kapsam ve yazar denetimi: ELİFNUR DOLDURACAK.
-- **Çıkar çatışması:** ELİFNUR DOLDURACAK
-- **Finansman:** ELİFNUR DOLDURACAK
-- **Etik kurul:** ELİFNUR DOLDURACAK
+- **Yapay zekâ kullanımı:** Kodun, testlerin, istatistiksel analizlerin ve makale taslağının yazımında yapay zekâ aracı (Claude) kullanıldı. Araştırma kararları yazar tarafından verildi. Yazar; sonuç tablolarını, günlük raporları, makale metnini, kaynakların asıllarını ve kodu inceledi. Çalışmanın içeriğine ilişkin sorumluluk yazara aittir.
+- **Çıkar çatışması:** Yazar, BIST 100 kapsamındaki bazı hisselerde kişisel yatırımı bulunduğunu beyan eder. Yazarın bu şirketlerle veya herhangi bir finans kuruluşuyla iş ilişkisi yoktur.
+- **Finansman:** Bu çalışma için herhangi bir kurumdan maddi destek alınmamıştır.
+- **Etik kurul:** Çalışmada insan katılımcı veya kişisel veri kullanılmadığı için etik kurul onayına başvurulmamıştır.
 - **Yatırım tavsiyesi:** Bu çalışma yatırım tavsiyesi değildir.
 
 ## 11. Kaynakça ve Ekler
