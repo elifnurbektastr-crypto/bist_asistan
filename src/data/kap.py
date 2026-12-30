@@ -107,6 +107,7 @@ def satirlar(ham: list[dict], evren: set[str], simdi: pd.Timestamp) -> pd.DataFr
     return pd.DataFrame(cik, columns=SUTUNLAR).drop_duplicates(["kap_no", "kod"])
 
 
+# Uyarlama: https://github.com/ozanmart/kap (_extract_detail_body_html), Copyright (c) 2026 Ozan Mart, MIT; bkz. THIRD_PARTY_LICENSES
 def govde_bul(sayfa: str, no: int) -> str | None:
     """Bildirim sayfasından yalnız bildirimin gövdesi; bulunamazsa None (yanlış metne kural uygulanmaz)."""
     ad = f"notification-body-scale-{no}"

@@ -320,6 +320,8 @@ Python · pandas · numpy · pyarrow · JavaScript (Plotly.js, Streamlit özel b
 
 Kod [MIT lisansı](LICENSE) ile paylaşılır. Fiyat, KAP ve TCMB verileri kendi kaynaklarının kullanım koşullarına tabidir ve bu lisansın kapsamında değildir.
 
+**Teşekkür:** Geçmiş KAP bildirimleri, Ozan Mart'ın açık kaynak [kap](https://github.com/ozanmart/kap) paketiyle (MIT) toplandı; bildirim metnini sayfadan ayıklayan fonksiyon da bu paketten uyarlandı. Telif ve lisans metni: [THIRD_PARTY_LICENSES](THIRD_PARTY_LICENSES).
+
 ---
 
 *Bu proje AI destekli geliştirme araçları (Claude Code) kullanılarak geliştirilmiştir. Tüm tasarım kararları geliştirici tarafından verilmiş ve doğrulanmıştır.*

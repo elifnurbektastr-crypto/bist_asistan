@@ -67,7 +67,7 @@ Fama (1970), Kara vd. (2011), Künsch (1989), Harvey vd. (2016), Bailey vd. (201
 
 - **Fiyat:** Yahoo Finance (yfinance), günlük açılış, yüksek, düşük, kapanış ve hacim; 2015-01-01'den itibaren. Getiriler bölünme ve temettüye göre düzeltilmiş fiyatla hesaplandı.
 - **Endeks ve kur:** XU100 ve USD/TRY, aynı kaynak. XU100 temettü içermez.
-- **Haber:** KAP bildirimleri; kâr payı, finansal rapor, ihale, sermaye artırımı ve kredi notu bildirimleri sabit kurallarla olumlu, olumsuz veya nötr etiketlendi. Arşiv 2020'de başlar.
+- **Haber:** KAP bildirimleri; kâr payı, finansal rapor, ihale, sermaye artırımı ve kredi notu bildirimleri sabit kurallarla olumlu, olumsuz veya nötr etiketlendi. Arşiv 2020'de başlar. Geçmiş bildirimler, Ozan Mart'ın açık kaynak kap paketiyle (https://github.com/ozanmart/kap, MIT lisansı) toplandı; canlı bildirimler projenin kendi koduyla alınır.
 - **Bilanço:** İş Yatırım mali tabloları ve KAP yayın zamanları.
 - **Makro:** Türkiye Cumhuriyet Merkez Bankası Elektronik Veri Dağıtım Sistemi (EVDS); TÜFE yalnız reel büyüme hesaplarında kullanıldı.
 - **Hisseler:** 25.11.2026 tarihli BIST 100 listesi. Eğitim ve geçmiş testte en az beş yıllık geçmişi olan 81 hisse, canlı testte listedeki 100 hisse kullanıldı.
