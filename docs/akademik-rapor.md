@@ -74,7 +74,7 @@ Fama (1970), Kara vd. (2011), Künsch (1989), Harvey vd. (2016), Bailey vd. (201
 
 ### 4.2 Temizleme
 
-Hacmi sıfır olan günler tatil sayılarak çıkarıldı. Endeksin hacmi geç geldiği için son günü istisna tutuldu. Tamamlanmamış gün içi çubuklar kullanılmadı. Kaynağın kaydetmediği on sermaye olayı elle düzeltildi; bu oranlar fiyattan tahmin edildi (DOĞRULANACAK, KAP duyurularıyla). Bir hissenin tahmine girmesi için 60 günlük geçmişi olması arandı.
+Hacmi sıfır olan günler tatil sayılarak çıkarıldı. Endeksin hacmi geç geldiği için son günü istisna tutuldu. Tamamlanmamış gün içi çubuklar kullanılmadı. Kaynağın kaydetmediği on sermaye olayı elle düzeltildi. Bu oranlar önce fiyattan tahmin edildi; 30.12.2026'da KAP bildirimleri ve borsanın teorik fiyat yöntemiyle doğrulanıp resmî değerleriyle değiştirildi. Tahmini oranlar resmî oranlardan %0,5-%5,9 farklıydı. Bu rapordaki geçmiş test sonuçları ile dondurulmuş modellerin eğitimi eski oranlara dayanır. Bir hissenin tahmine girmesi için 60 günlük geçmişi olması arandı.
 
 ### 4.3 Hedef değişken
 
@@ -253,7 +253,7 @@ v4 kopyalarının donmuş v4'e göre AUC farkı günlük +0,56 [−0,12; +1,21],
 ## 8. Sınırlılıklar
 
 - **Hayatta kalma yanlılığı:** Hisseler bugünkü BIST 100 listesinden seçildi; endeksten veya borsadan çıkan şirketler yer almadı. Geçmiş sonuçlar olduğundan iyi görünebilir.
-- **Veri kalitesi:** Ücretsiz fiyat kaynağı bedelli sermaye artırımlarını düzeltmeyebilir; on düzeltme oranı resmî duyuruyla doğrulanmadı.
+- **Veri kalitesi:** Ücretsiz fiyat kaynağı bedelli sermaye artırımlarını düzeltmeyebilir; on düzeltme oranı sonradan resmî bildirimlerle doğrulandı, ancak geçmiş test yeni oranlarla henüz tekrarlanmadı. Oran değişikliği hisse-gün satırlarının %0,59'unu etkiler ve sekiz satırda hedefin yönünü değiştirir. Aynı kontrolde altı hisse-günde daha açıklanamayan fiyat sıçraması ve SASA'nın 2025-2026 verisinde eksik işlem günleri bulundu; bunlar incelenmektedir.
 - **Kısa canlı dönem:** Canlı test 27.11.2026'da başladı; v2 ve v3 14.12.2026'da, v4 21.12.2026'da eklendi. İlk haftalarda teknik nedenlerle kaçırılan günler oldu.
 - **Örtüşen tahminler:** Ardışık günlerin beş günlük pencereleri örtüşür; aynı günün hisseleri birlikte hareket eder. Bağımsız gözlem sayısı tahmin sayısından çok daha azdır.
 - **Çoklu deneme:** Aynı geçmiş dönemde çok sayıda model ve özellik kümesi denendi. En iyi görünen sonuç şansla ortaya çıkmış olabilir.

@@ -1,13 +1,13 @@
-# Yahoo'nun kaydetmediği bölünmeler / sermaye artırımları. Oran KAP duyurusundan doğrulanmalı.
-# oran: 1 hissenin kaç hisse olduğu (ör. %900 bedelsiz = 10). kaynak: KAP duyuru linki ya da numarası
+# Yahoo'nun kaydetmediği ya da eksik düzelttiği sermaye olayları. Oranlar 30.12.2026'da KAP bildirimleriyle doğrulandı.
+# oran: önceki fiyatın teorik fiyata oranı (ör. %900 bedelsiz = 10). tarih: Yahoo serisinin kırıldığı gün; hak kullanım gününden önce olabilir. kaynak: KAP bildirim numarası
 kod,tarih,oran,aciklama,kaynak
-AYGAZ,2022-09-01,0.5796,fiyattan tahmin (getiri %72.5),KAP ile dogrulanacak
-CCOLA,2024-08-01,10.8084,fiyattan tahmin (getiri %-90.7),KAP ile dogrulanacak
-CVKMD,2026-08-03,2.6233,fiyattan tahmin (getiri %-61.9),KAP ile dogrulanacak
-EUREN,2024-12-02,2.7433,fiyattan tahmin (getiri %-63.5),KAP ile dogrulanacak
-FENER,2024-12-09,2.4688,fiyattan tahmin (getiri %-59.5),KAP ile dogrulanacak
-FENER,2025-06-23,4.6789,fiyattan tahmin (getiri %-78.6),KAP ile dogrulanacak
-FENER,2025-12-29,2.7536,fiyattan tahmin (getiri %-63.7),KAP ile dogrulanacak
-HEKTS,2021-04-30,1.4026,fiyattan tahmin (getiri %44.1),KAP ile dogrulanacak
-HEKTS,2024-09-09,2.8447,fiyattan tahmin (getiri %-64.8),KAP ile dogrulanacak
-TUKAS,2025-02-03,3.0711,fiyattan tahmin (getiri %-67.4),KAP ile dogrulanacak
+AYGAZ,2022-09-01,0.604020,kısmi bölünme (Entek payları Tüpraş'a); borsa referans fiyat formülü,KAP 1059085
+CCOLA,2024-08-01,11.000000,%1000 bedelsiz; hak kullanımı 13.08.2024,KAP 1323789
+CVKMD,2026-08-03,2.585821,%170 bedelli 1 TL; hak kullanımı 05.08.2026,KAP 1642697 1643113
+EUREN,2024-12-02,2.763158,%176.31578 bedelsiz; hak kullanımı 05.12.2024,KAP 1361693
+FENER,2024-12-09,2.324269,%152.57627 bedelli 6 TL; hak kullanımı 17.12.2024,KAP 1365941 1366085
+FENER,2025-06-23,4.619193,%400 bedelli 1 TL; hak kullanımı 30.06.2025,KAP 1452776 1452898
+FENER,2025-12-29,2.695853,%400 bedelli 2 TL; hak kullanımı 05.01.2026,KAP 1532323 1532444
+HEKTS,2021-04-30,1.370317,%175.76924 bedelli 1 TL ve %102.13462 bedelsiz; Yahoo ölçeğine göre,KAP 931819 932564
+HEKTS,2024-09-09,2.781789,%233.20158 bedelli 1 TL; hak kullanımı 18.09.2024,KAP 1334639 1335012
+TUKAS,2025-02-03,3.056422,%205.64215 bedelsiz; hak kullanımı 04.02.2025,KAP 1388583
