@@ -1,9 +1,9 @@
 {
   "surum": "gunluk/v1",
-  "donem_basi": "2026-12-29",
-  "egitim_son_tarih": "2026-12-18",
-  "egitim_satir": 231332,
-  "sha256": "22c9841d6de1a26dea7d2c52b9ecb533ee3990c4a99936e4386058e5b0ef358a",
+  "donem_basi": "2026-12-30",
+  "egitim_son_tarih": "2026-12-21",
+  "egitim_satir": 231414,
+  "sha256": "31aff537bdf49e5180e285582460c5b63c76d59aaf82975822d36155c2f6bd84",
   "ozellikler": [
     "getiri_1",
     "getiri_5",
