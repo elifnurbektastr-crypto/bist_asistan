@@ -21,6 +21,8 @@ log = logging.getLogger(__name__)
 
 YF_SUTUNLARI = ["Open", "High", "Low", "Close", "Adj Close", "Volume", "Dividends", "Stock Splits"]
 FIYAT_KLASORU = "fiyat"
+HACIM_SINIRI = 2 ** 31   # Yahoo bu sayıyı aşan günlük hacmi 0 veriyor
+TASMA_GORULENLER = {"SASA.IS", "PAHOL.IS", "CANTE.IS", "TSKB.IS", "YKBNK.IS"}   # 30.12.2026 taraması
 ARTIMLI_ORTUSME_GUNU = 10   # artımlı güncellemede geriye doğru tekrar indirilen gün sayısı
 DEVRE_KESICI = 3            # üst üste bu kadar sembol gelmezse indirmeyi durdur
 
@@ -77,8 +79,33 @@ def standartlastir(ham: pd.DataFrame) -> pd.DataFrame:
     return cikti
 
 
+def hacim_tasmasini_isle(df: pd.DataFrame) -> pd.DataFrame:
+    """Hacmi 0 görünen ama fiyatı gün içinde oynamış günlere hacmin bilinen alt sınırını yazar.
+
+    Yahoo, günlük hacim 2^31 lotu aşınca 0 veriyor (ör. SASA, 2025-2026). Gerçek tatil satırında
+    fiyat sabittir (en yüksek = en düşük). Hacmi yalnızca geç gelen günle karışmasın diye yakın
+    20 günde hacmin sınırın sekizde birini aşmış olması da aranır. Gerçek hacim bilinmediği için
+    alt sınır kullanılır.
+    """
+    yakin_en_yuksek = df["hacim"].rolling(41, center=True, min_periods=1).max()
+    tasma = ((df["hacim"] == 0) & (df["yuksek"] > df["dusuk"] * (1 + 1e-6))
+             & (yakin_en_yuksek >= HACIM_SINIRI / 8))
+    if not tasma.any():
+        return df
+    oran = df["bolunme"].where(df["bolunme"] > 0, 1.0)
+    sonraki_bolunmeler = oran[::-1].cumprod()[::-1].shift(-1, fill_value=1.0)
+    return df.assign(hacim=df["hacim"].mask(tasma, HACIM_SINIRI / sonraki_bolunmeler))
+
+
+def tasma_onarimi_gerekli_mi(sembol: str, df: pd.DataFrame) -> bool:
+    """Önbellek, taşan günler silinirken mi yazılmış? Artımlı güncelleme eskiyi onarmaz; bir kez tam indirme gerekir."""
+    return sembol in TASMA_GORULENLER and not (df["hacim"] == HACIM_SINIRI).any()
+
+
 def tatil_satirlarini_at(df: pd.DataFrame, son_satiri_koru: bool = False) -> pd.DataFrame:
     """Hacmi sıfır olan günleri atar (resmi tatiller, işlem durdurmaları).
+
+    Hacmi 0 görünüp fiyatı oynamış günler tatil değildir, korunur (hacim_tasmasini_isle).
 
     Yahoo tatil günlerini önceki fiyatla doldurup ekliyor: bu sahte günler volatiliteyi
     düşük gösterir ve 'N işlem günü sonrası' hedeflerini kaydırır.
@@ -90,6 +117,8 @@ def tatil_satirlarini_at(df: pd.DataFrame, son_satiri_koru: bool = False) -> pd.
     """
     if df.empty or (df["hacim"] > 0).mean() < 0.5:
         return df
+    if not son_satiri_koru:
+        df = hacim_tasmasini_isle(df)
     gecerli = df["hacim"] > 0
     if son_satiri_koru:
         gecerli.iloc[-1] = True
@@ -147,6 +176,25 @@ def tamamlanmamis_cubugu_at(df: pd.DataFrame, simdi: pd.Timestamp | None = None)
     return df
 
 
+def kayip_gunleri_koru(eski: pd.DataFrame | None, yeni: pd.DataFrame, tolerans: float = 1e-4) -> pd.DataFrame:
+    """Yahoo'nun sonradan göndermediği işlem günlerini önbellekten korur (ör. 30.12.2026'da 29.12 kayıptı).
+
+    Yalnız son günlerdeki kayıplara bakar. Düzeltme katsayısı değişmişse (yeni temettü/bölünme) eski
+    satırın fiyatları yeni seriyle aynı ölçekte olmaz; o zaman eklenmez.
+    """
+    if eski is None or eski.empty or yeni.empty:
+        return yeni
+    son = eski[(eski.index >= yeni.index[0]) & (eski["hacim"] > 0)].tail(ARTIMLI_ORTUSME_GUNU)
+    kayip, ortak = son.index.difference(yeni.index), son.index.intersection(yeni.index)
+    if len(kayip) == 0 or len(ortak) == 0:
+        return yeni
+    for sutun in ["kapanis", "duz_kapanis"]:
+        if ((son.loc[ortak, sutun] / yeni.loc[ortak, sutun] - 1).abs() > tolerans).any():
+            log.warning("Kaynakta kayıp günler korunamadı (düzeltme değişmiş): %s", [str(g.date()) for g in kayip])
+            return yeni
+    return pd.concat([yeni, son.loc[kayip]]).sort_index()
+
+
 def artimli_birlestir(eski: pd.DataFrame, yeni: pd.DataFrame, tolerans: float = 1e-4) -> pd.DataFrame | None:
     """Önbellekteki veriyle yeni indirilen parçayı birleştirir.
 
@@ -165,7 +213,7 @@ def artimli_birlestir(eski: pd.DataFrame, yeni: pd.DataFrame, tolerans: float = 
     yeni_kisim = yeni[yeni.index > eski.index[-1]]
     if (yeni_kisim["bolunme"] > 0).any() or (yeni_kisim["temettu"] > 0).any():
         return None
-    return pd.concat([eski[eski.index < yeni.index[0]], yeni])
+    return pd.concat([eski[eski.index < yeni.index[0]], kayip_gunleri_koru(eski, yeni, tolerans)])
 
 
 # ---------------------------------------------------------------------------
@@ -285,7 +333,7 @@ def fiyat_verisi(semboller: list[str], baslangic: str = config.BASLANGIC_TARIHI,
         eski = None if yenile else cache.oku(s, FIYAT_KLASORU, dizin)
         if eski is not None and onbellek_guncel_mi(eski):
             sonuc[s] = eski
-        elif eski is not None and not eski.empty:
+        elif eski is not None and not eski.empty and not tasma_onarimi_gerekli_mi(s, eski):
             artimli[s] = eski
         else:
             tam.append(s)
@@ -322,6 +370,7 @@ def fiyat_verisi(semboller: list[str], baslangic: str = config.BASLANGIC_TARIHI,
                     log.error("%s indirilemedi ve önbellekte yok.", s)
                 continue
             df = tamamlanmamis_cubugu_at(tatil_satirlarini_at(standartlastir(indirilen[s]), s == config.ENDEKS))
+            df = kayip_gunleri_koru(cache.oku(s, FIYAT_KLASORU, dizin), df)
             cache.yaz(df, s, FIYAT_KLASORU, dizin)
             sonuc[s] = df
 

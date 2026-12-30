@@ -113,6 +113,43 @@ def test_endeksin_hacmi_gelmemis_son_gunu_atilmaz(yf_ornek):
     assert pd.Timestamp("2024-01-08") not in endeks.index
 
 
+def test_hacmi_sinirdan_tasan_gun_atilmaz_gercek_tatil_atilir(yf_ornek):
+    """Yahoo 2^31 lotu aşan hacmi 0 veriyor: fiyatı oynamış gün korunur, sabit fiyatlı tatil atılır."""
+    from src.data.fetch import HACIM_SINIRI, tatil_satirlarini_at
+    df = standartlastir(yf_ornek)
+    df["hacim"] = 1.5e9
+    tasan, tatil = pd.Timestamp("2024-01-09"), pd.Timestamp("2024-01-08")
+    df.loc[[tasan, tatil], "hacim"] = 0
+    df.loc[tatil, ["yuksek", "dusuk"]] = df.loc[tatil, "kapanis"]
+    temiz = tatil_satirlarini_at(df)
+    assert temiz.loc[tasan, "hacim"] == HACIM_SINIRI
+    assert tatil not in temiz.index
+    pd.testing.assert_frame_equal(tatil_satirlarini_at(temiz), temiz)   # okurken ikinci kez uygulanır
+
+
+def test_tasma_onarimi_bir_kez_istenir(yf_ornek):
+    from src.data.fetch import HACIM_SINIRI, tasma_onarimi_gerekli_mi
+    df = standartlastir(yf_ornek)
+    assert tasma_onarimi_gerekli_mi("SASA.IS", df)
+    assert not tasma_onarimi_gerekli_mi("THYAO.IS", df)
+    df.loc["2024-01-09", "hacim"] = HACIM_SINIRI
+    assert not tasma_onarimi_gerekli_mi("SASA.IS", df)
+
+
+def test_kaynakta_kaybolan_gun_onbellekten_korunur(yf_ornek):
+    from src.data.fetch import kayip_gunleri_koru
+    df = standartlastir(yf_ornek)
+    gun = pd.Timestamp("2024-01-10")
+    eksik = df.drop(gun)
+    pd.testing.assert_frame_equal(artimli_birlestir(df.iloc[:7], eksik.iloc[5:]), df, check_freq=False)
+    pd.testing.assert_frame_equal(kayip_gunleri_koru(df, eksik), df, check_freq=False)
+    olcek_degisti = eksik.assign(duz_kapanis=eksik["duz_kapanis"] * 0.97)
+    assert gun not in kayip_gunleri_koru(df, olcek_degisti).index        # yeni temettü: ölçek farklı
+    hacimsiz = df.copy()
+    hacimsiz.loc[gun, "hacim"] = 0
+    assert gun not in kayip_gunleri_koru(hacimsiz, eksik).index          # endekste korunan son gün tatilmiş
+
+
 def test_evds_parcalari_bosluksuz_ve_cakismasiz():
     from src.data.fetch import evds_parcalari
     parcalar = evds_parcalari("2015-01-01", "2021-06-30", 3)
