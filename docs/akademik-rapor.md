@@ -10,13 +10,13 @@ ORCID: https://orcid.org/0009-0000-4944-0726
 
 ## 1. Özet
 
-**Amaç.** Bu çalışmada, Borsa İstanbul (BIST) hisselerinin beş işlem günlük getiri yönünün makine öğrenmesiyle tahmin edilip edilemeyeceği incelendi. **Veri.** Fiyat, Kamuyu Aydınlatma Platformu (KAP) bildirimi ve çeyreklik bilanço verileri kullanıldı; geçmiş testte 2021-2026 döneminde 81 hisse için model başına <!--g:tahmin-->119425<!--/--> tahmin değerlendirildi. **Yöntem.** Bilgi kümesi giderek genişleyen dört LightGBM modeli (v1-v4) ileriye yürüyen doğrulamayla sınandı. Modeller donduruldu ve her tahminin seans açılmadan parmak iziyle kaydedildiği bir canlı test başlatıldı. **Bulgu.** Geçmiş testte doğruluk %<!--g:v4.dogruluk-->51,70<!--/--> ile %<!--g:v2.dogruluk-->52,82<!--/--> arasında kaldı; "hep yükselir" kuralının doğruluğu %<!--g:hep_yukselir-->53,0<!--/--> idi. Aynı gün içinde hisseleri sıralama gücü (günlük AUC ×100) <!--g:v1.auc-->52,03<!--/--> ile <!--g:v2.auc-->52,31<!--/--> arasında hesaplandı ve rastgele sıralamanın (50) az üzerindeydi. Canlı testte v1 için <!--c:v1.gun-->13<!--/--> gün sonuçlandı; doğruluk %<!--c:v1.dogruluk-->52,0<!--/-->, aynı günlerde "hep yükselir" oranı %<!--c:v1.hep_yukselir-->44,8<!--/-->, "hep düşer" oranı %<!--c:v1.hep_duser-->55,2<!--/--> oldu. **Sonuç.** Zayıf bir sıralama bilgisi gözlendi, ancak yön doğruluğunda basit kurala üstünlük gösterilemedi. Mum, formasyon, haber ve bilanço bilgisinin ek katkısı bu örneklemde ayırt edilemedi. Canlı dönem, modeller arasında seçim yapmak için henüz kısadır.
+**Amaç.** Bu çalışmada, Borsa İstanbul (BIST) hisselerinin beş işlem günlük getiri yönünün makine öğrenmesiyle tahmin edilip edilemeyeceği incelendi. **Veri.** Fiyat, Kamuyu Aydınlatma Platformu (KAP) bildirimi ve çeyreklik bilanço verileri kullanıldı; geçmiş testte 2021-2026 döneminde 81 hisse için model başına <!--g:tahmin-->119.425<!--/--> tahmin değerlendirildi. **Yöntem.** Bilgi kümesi giderek genişleyen dört LightGBM modeli (v1-v4) ileriye yürüyen doğrulamayla sınandı. Modeller donduruldu ve her tahminin seans açılmadan parmak iziyle kaydedildiği bir canlı test başlatıldı. **Bulgu.** Geçmiş testte doğruluk %<!--g:v4.dogruluk-->51,70<!--/--> ile %<!--g:v2.dogruluk-->52,82<!--/--> arasında kaldı; "hep yükselir" kuralının doğruluğu %<!--g:hep_yukselir-->53,0<!--/--> idi. Aynı gün içinde hisseleri sıralama gücü (günlük AUC ×100) <!--g:v1.auc-->52,03<!--/--> ile <!--g:v2.auc-->52,31<!--/--> arasında hesaplandı ve rastgele sıralamanın (50) az üzerindeydi. Canlı testte v1 için <!--c:v1.gun-->13<!--/--> gün sonuçlandı; doğruluk %<!--c:v1.dogruluk-->52,0<!--/-->, aynı günlerde "hep yükselir" oranı %<!--c:v1.hep_yukselir-->44,8<!--/-->, "hep düşer" oranı %<!--c:v1.hep_duser-->55,2<!--/--> oldu. **Sonuç.** Zayıf bir sıralama bilgisi gözlendi, ancak yön doğruluğunda basit kurala üstünlük gösterilemedi. Mum, formasyon, haber ve bilanço bilgisinin ek katkısı bu örneklemde ayırt edilemedi. Canlı dönem, modeller arasında seçim yapmak için henüz kısadır.
 
 **Anahtar kelimeler:** Borsa İstanbul, yön tahmini, LightGBM, ileriye yürüyen doğrulama, canlı test
 
 ### Abstract
 
-**Purpose.** This study examined whether the five-trading-day return direction of Borsa Istanbul (BIST) stocks can be predicted with machine learning. **Data.** Prices, Public Disclosure Platform (KAP) announcements and quarterly financial statements were used; in the historical test, <!--g:tahmin:en-->119425<!--/--> predictions per model were evaluated for 81 stocks over 2021-2026. **Method.** Four LightGBM models (v1-v4) with progressively larger information sets were assessed with walk-forward validation. The models were then frozen, and a live test was started in which every prediction is recorded with a cryptographic hash before the next session opens. **Findings.** Historical accuracy ranged from <!--g:v4.dogruluk:en-->51.70<!--/-->% to <!--g:v2.dogruluk:en-->52.82<!--/-->%, whereas the "always up" rule reached <!--g:hep_yukselir:en-->53.0<!--/-->%. The ability to rank stocks within a day (daily AUC ×100) was between <!--g:v1.auc:en-->52.03<!--/--> and <!--g:v2.auc:en-->52.31<!--/-->, slightly above random ranking (50). In the live test, <!--c:v1.gun:en-->13<!--/--> days were completed for v1; accuracy was <!--c:v1.dogruluk:en-->52.0<!--/-->% against <!--c:v1.hep_yukselir:en-->44.8<!--/-->% for "always up" and <!--c:v1.hep_duser:en-->55.2<!--/-->% for "always down" on the same days. **Conclusion.** Weak ranking information was observed, but no directional advantage over the simple rule was shown. The additional contribution of candlestick, chart-pattern, news and balance-sheet information could not be distinguished in this sample. The live period is still too short to choose between models.
+**Purpose.** This study examined whether the five-trading-day return direction of Borsa Istanbul (BIST) stocks can be predicted with machine learning. **Data.** Prices, Public Disclosure Platform (KAP) announcements and quarterly financial statements were used; in the historical test, <!--g:tahmin:en-->119,425<!--/--> predictions per model were evaluated for 81 stocks over 2021-2026. **Method.** Four LightGBM models (v1-v4) with progressively larger information sets were assessed with walk-forward validation. The models were then frozen, and a live test was started in which every prediction is recorded with a cryptographic hash before the next session opens. **Findings.** Historical accuracy ranged from <!--g:v4.dogruluk:en-->51.70<!--/-->% to <!--g:v2.dogruluk:en-->52.82<!--/-->%, whereas the "always up" rule reached <!--g:hep_yukselir:en-->53.0<!--/-->%. The ability to rank stocks within a day (daily AUC ×100) was between <!--g:v1.auc:en-->52.03<!--/--> and <!--g:v2.auc:en-->52.31<!--/-->, slightly above random ranking (50). In the live test, <!--c:v1.gun:en-->13<!--/--> days were completed for v1; accuracy was <!--c:v1.dogruluk:en-->52.0<!--/-->% against <!--c:v1.hep_yukselir:en-->44.8<!--/-->% for "always up" and <!--c:v1.hep_duser:en-->55.2<!--/-->% for "always down" on the same days. **Conclusion.** Weak ranking information was observed, but no directional advantage over the simple rule was shown. The additional contribution of candlestick, chart-pattern, news and balance-sheet information could not be distinguished in this sample. The live period is still too short to choose between models.
 
 **Keywords:** Borsa Istanbul, direction prediction, LightGBM, walk-forward validation, live test
 
@@ -77,7 +77,7 @@ Aşağıdaki eserler açılıp okundu; Fama (1970), Harvey vd. (2014) ve Künsch
 
 ### 4.2 Temizleme
 
-Hacmi sıfır olan günler tatil sayılarak çıkarıldı. Endeksin hacmi geç geldiği için son günü istisna tutuldu. Tamamlanmamış gün içi çubuklar kullanılmadı. Kaynağın kaydetmediği on sermaye olayı elle düzeltildi. Bu oranlar önce fiyattan tahmin edildi; 30.12.2026'da KAP bildirimleri ve borsanın teorik fiyat yöntemiyle doğrulanıp resmî değerleriyle değiştirildi. Tahmini oranlar resmî oranlardan %0,5-%5,9 farklıydı. Aynı gün yapılan taramada bulunan beş olay daha (HEKTS 2022, KCAER 2024, KATMR 2025, CANTE 2026, ENTRA 2026) resmî oranlarıyla eklendi. Tablo 3, Tablo 4 ve Şekil 1 30.12.2026'da düzeltilmiş veriyle yeniden hesaplandı (6.1). Dondurulmuş canlı modellerin eğitimi, öğrenen kopyaların geçmiş denemesi (Tablo 7) ve önceki denemeler düzeltmelerden önceki veriye dayanır. Borsanın işlemlerini iptal ettiği 08.02.2023 günü 30.12.2026'da veriden çıkarıldı ve Tablo 3, Tablo 4 ile Şekil 1 aynı gün bir kez daha hesaplandı (6.1). Bir hissenin tahmine girmesi için 60 günlük geçmişi olması arandı.
+Hacmi sıfır olan günler tatil sayılarak çıkarıldı. 30.12.2026'dan itibaren bunun bir istisnası var: kaynak, günlük hacim 2^31 lotu aşınca sıfır verdiği için, yakın günlerde hacmi çok yüksek olan bir hissede fiyat gün içinde oynamışsa gün korunur ve hacim yerine bu alt sınır yazılır. Endeksin hacmi geç geldiği için son günü istisna tutuldu. Tamamlanmamış gün içi çubuklar kullanılmadı. Kaynağın kaydetmediği on sermaye olayı elle düzeltildi. Bu oranlar önce fiyattan tahmin edildi; 30.12.2026'da KAP bildirimleri ve borsanın teorik fiyat yöntemiyle doğrulanıp resmî değerleriyle değiştirildi. Tahmini oranlar resmî oranlardan %0,5-%5,9 farklıydı. Aynı gün yapılan taramada bulunan beş olay daha (HEKTS 2022, KCAER 2024, KATMR 2025, CANTE 2026, ENTRA 2026) resmî oranlarıyla eklendi. Tablo 3, Tablo 4 ve Şekil 1 30.12.2026'da düzeltilmiş veriyle yeniden hesaplandı (6.1). Dondurulmuş canlı modellerin eğitimi, öğrenen kopyaların geçmiş denemesi (Tablo 7) ve önceki denemeler düzeltmelerden önceki veriye dayanır. Borsanın işlemlerini iptal ettiği 08.02.2023 günü 30.12.2026'da veriden çıkarıldı ve Tablo 3, Tablo 4 ile Şekil 1 aynı gün bir kez daha hesaplandı (6.1). Bir hissenin tahmine girmesi için 60 günlük geçmişi olması arandı.
 
 ### 4.3 Hedef değişken
 
@@ -167,26 +167,32 @@ Dört modelin kopyalarının günlük, haftalık, iki haftalık ve aylık yenide
 | 30.12.2026 | Yüksek hacimli günlerin tatil sanılıp silinmesi | [günlük](akademik-gunluk/2026-12-30.md) |
 | 30.12.2026 | Kaynağın sonradan göndermediği günün korunması | [günlük](akademik-gunluk/2026-12-30.md) |
 | 30.12.2026 | Geçmiş testin düzeltilmiş veriyle tekrarlanması | [günlük](akademik-gunluk/2026-12-30.md) |
+| 30.12.2026 | Günlük rapora karşılaştırma ölçülerinin eklenmesi | [günlük](akademik-gunluk/2026-12-30.md) |
+| 30.12.2026 | Kullanılan açık kaynak pakete atıf eklenmesi | [günlük](akademik-gunluk/2026-12-30.md) |
+| 30.12.2026 | Makaledeki eksik kaynakların tamamlanması | [günlük](akademik-gunluk/2026-12-30.md) |
+| 30.12.2026 | İşlemleri iptal edilen günün veriden çıkarılması | [günlük](akademik-gunluk/2026-12-30.md) |
+| 30.12.2026 | Geçmiş testin 8 Şubat 2023 çıkarılarak tekrarlanması | [günlük](akademik-gunluk/2026-12-30.md) |
+| 30.12.2026 | Makaledeki tutarsızlıkların giderilmesi | [günlük](akademik-gunluk/2026-12-30.md) |
 <!-- /CANLI:gelisim -->
 
 ## 6. Bulgular
 
 ### 6.1 Geçmiş test
 
-**Tablo 3. Geçmiş test sonuçları (04.01.2021-01.12.2026, 81 hisse, <!--g:gun-->1478<!--/--> gün, model başına <!--g:tahmin-->119425<!--/--> tahmin)**
+**Tablo 3. Geçmiş test sonuçları (04.01.2021-01.12.2026, 81 hisse, <!--g:gun-->1.478<!--/--> gün, model başına <!--g:tahmin-->119.425<!--/--> tahmin)**
 
 | Model | Doğruluk % | "Hep yükselir"e fark (puan) | Günlük AUC ×100 | Güçlü al sayısı | Güçlü al isabeti % | Güçlü al ort. 5g getiri % |
 |---|---|---|---|---|---|---|
-| v1 | <!--g:v1.dogruluk-->52,65<!--/--> [<!--g:v1.dogruluk_ga.0-->50,88<!--/-->; <!--g:v1.dogruluk_ga.1-->54,41<!--/-->] | <!--g:v1.fark-->-0,34<!--/--> [<!--g:v1.fark_ga.0-->-1,93<!--/-->; <!--g:v1.fark_ga.1-->1,24<!--/-->] | <!--g:v1.auc-->52,03<!--/--> [<!--g:v1.auc_ga.0-->51,11<!--/-->; <!--g:v1.auc_ga.1-->52,96<!--/-->] | <!--g:v1.guclu_sayi-->18177<!--/--> | <!--g:v1.guclu_isabet-->58,06<!--/--> | <!--g:v1.guclu_getiri-->1,61<!--/--> |
-| v2 | <!--g:v2.dogruluk-->52,82<!--/--> [<!--g:v2.dogruluk_ga.0-->51,08<!--/-->; <!--g:v2.dogruluk_ga.1-->54,60<!--/-->] | <!--g:v2.fark-->-0,17<!--/--> [<!--g:v2.fark_ga.0-->-1,63<!--/-->; <!--g:v2.fark_ga.1-->1,29<!--/-->] | <!--g:v2.auc-->52,31<!--/--> [<!--g:v2.auc_ga.0-->51,44<!--/-->; <!--g:v2.auc_ga.1-->53,19<!--/-->] | <!--g:v2.guclu_sayi-->17326<!--/--> | <!--g:v2.guclu_isabet-->58,50<!--/--> | <!--g:v2.guclu_getiri-->1,68<!--/--> |
-| v3 | <!--g:v3.dogruluk-->51,75<!--/--> [<!--g:v3.dogruluk_ga.0-->49,86<!--/-->; <!--g:v3.dogruluk_ga.1-->53,67<!--/-->] | <!--g:v3.fark-->-1,24<!--/--> [<!--g:v3.fark_ga.0-->-2,56<!--/-->; <!--g:v3.fark_ga.1-->0,04<!--/-->] | <!--g:v3.auc-->52,12<!--/--> [<!--g:v3.auc_ga.0-->51,24<!--/-->; <!--g:v3.auc_ga.1-->53,04<!--/-->] | <!--g:v3.guclu_sayi-->40835<!--/--> | <!--g:v3.guclu_isabet-->54,38<!--/--> | <!--g:v3.guclu_getiri-->1,06<!--/--> |
-| v4 | <!--g:v4.dogruluk-->51,70<!--/--> [<!--g:v4.dogruluk_ga.0-->49,96<!--/-->; <!--g:v4.dogruluk_ga.1-->53,53<!--/-->] | <!--g:v4.fark-->-1,29<!--/--> [<!--g:v4.fark_ga.0-->-2,92<!--/-->; <!--g:v4.fark_ga.1-->0,28<!--/-->] | <!--g:v4.auc-->52,04<!--/--> [<!--g:v4.auc_ga.0-->51,13<!--/-->; <!--g:v4.auc_ga.1-->52,99<!--/-->] | <!--g:v4.guclu_sayi-->43021<!--/--> | <!--g:v4.guclu_isabet-->53,47<!--/--> | <!--g:v4.guclu_getiri-->0,91<!--/--> |
+| v1 | <!--g:v1.dogruluk-->52,65<!--/--> [<!--g:v1.dogruluk_ga.0-->50,88<!--/-->; <!--g:v1.dogruluk_ga.1-->54,41<!--/-->] | <!--g:v1.fark-->-0,34<!--/--> [<!--g:v1.fark_ga.0-->-1,93<!--/-->; <!--g:v1.fark_ga.1-->1,24<!--/-->] | <!--g:v1.auc-->52,03<!--/--> [<!--g:v1.auc_ga.0-->51,11<!--/-->; <!--g:v1.auc_ga.1-->52,96<!--/-->] | <!--g:v1.guclu_sayi-->18.177<!--/--> | <!--g:v1.guclu_isabet-->58,06<!--/--> | <!--g:v1.guclu_getiri-->1,61<!--/--> |
+| v2 | <!--g:v2.dogruluk-->52,82<!--/--> [<!--g:v2.dogruluk_ga.0-->51,08<!--/-->; <!--g:v2.dogruluk_ga.1-->54,60<!--/-->] | <!--g:v2.fark-->-0,17<!--/--> [<!--g:v2.fark_ga.0-->-1,63<!--/-->; <!--g:v2.fark_ga.1-->1,29<!--/-->] | <!--g:v2.auc-->52,31<!--/--> [<!--g:v2.auc_ga.0-->51,44<!--/-->; <!--g:v2.auc_ga.1-->53,19<!--/-->] | <!--g:v2.guclu_sayi-->17.326<!--/--> | <!--g:v2.guclu_isabet-->58,50<!--/--> | <!--g:v2.guclu_getiri-->1,68<!--/--> |
+| v3 | <!--g:v3.dogruluk-->51,75<!--/--> [<!--g:v3.dogruluk_ga.0-->49,86<!--/-->; <!--g:v3.dogruluk_ga.1-->53,67<!--/-->] | <!--g:v3.fark-->-1,24<!--/--> [<!--g:v3.fark_ga.0-->-2,56<!--/-->; <!--g:v3.fark_ga.1-->0,04<!--/-->] | <!--g:v3.auc-->52,12<!--/--> [<!--g:v3.auc_ga.0-->51,24<!--/-->; <!--g:v3.auc_ga.1-->53,04<!--/-->] | <!--g:v3.guclu_sayi-->40.835<!--/--> | <!--g:v3.guclu_isabet-->54,38<!--/--> | <!--g:v3.guclu_getiri-->1,06<!--/--> |
+| v4 | <!--g:v4.dogruluk-->51,70<!--/--> [<!--g:v4.dogruluk_ga.0-->49,96<!--/-->; <!--g:v4.dogruluk_ga.1-->53,53<!--/-->] | <!--g:v4.fark-->-1,29<!--/--> [<!--g:v4.fark_ga.0-->-2,92<!--/-->; <!--g:v4.fark_ga.1-->0,28<!--/-->] | <!--g:v4.auc-->52,04<!--/--> [<!--g:v4.auc_ga.0-->51,13<!--/-->; <!--g:v4.auc_ga.1-->52,99<!--/-->] | <!--g:v4.guclu_sayi-->43.021<!--/--> | <!--g:v4.guclu_isabet-->53,47<!--/--> | <!--g:v4.guclu_getiri-->0,91<!--/--> |
 
 "Hep yükselir" kuralının doğruluğu %<!--g:hep_yukselir-->53,0<!--/-->, bütün hisselerin ortalama beş günlük getirisi %<!--g:ort_getiri-->0,88<!--/--> idi. Köşeli parantezler %95 güven aralığıdır. Getiriler maliyet öncesidir.
 
 **Veri düzeltmesinin etkisi.** Geçmiş test, 4.2'deki veri düzeltmelerinden sonra 30.12.2026'da aynı yöntemle bir kez tekrarlandı; amaç model seçimi değil, düzeltmenin etkisini ölçmekti. Doğruluk dört modelde de 0,03-0,12 puan azaldı. Günlük AUC farkı (×100; %95 aralık) v1 için +0,00 [−0,12; +0,13], v2 için −0,01 [−0,17; +0,14], v3 için −0,04 [−0,22; +0,14] ve v4 için −0,03 [−0,26; +0,19] oldu. Ortak tahminlerin %5,0-%5,9'unda tahmin yönü değişti. Önceki sayılar `akademik-ekler/gecmis-test-2026-12-29-eski-veri.json` dosyasında saklandı.
 
-**İptal edilen günün çıkarılmasının etkisi.** 08.02.2023 günü çıkarıldıktan sonra geçmiş test, plan sonuç görülmeden yazılarak bir kez daha tekrarlandı; Tablo 3 ve Tablo 4 bu hesabı gösterir. Doğruluk v1'de 0,06, v3'te 0,06 ve v4'te 0,03 puan azaldı, v2'de 0,02 puan arttı. Günlük AUC farkı (×100; %95 aralık) v1 için +0,02 [−0,13; +0,17], v2 için −0,01 [−0,16; +0,14], v3 için −0,02 [−0,18; +0,13] ve v4 için −0,17 [−0,33; +0,00] oldu. Ortak tahminlerin %3,6-%4,2'sinde tahmin yönü değişti. Önceki sayılar `akademik-ekler/gecmis-test-2026-12-30-8-subat-dahil.json` dosyasındadır. Duyarlılık hesabında, ikinci kaynaktan ayrılan 931 kapanış da o kaynaktan alındı. Bu durumda günlük AUC ×100 v1-v4 için sırasıyla 52,06; 52,36; 52,24 ve 52,01, doğruluk %52,74; %52,87; %51,85 ve %51,61 oldu. "Hep yükselir" kuralına üstünlük bu hesapta da gösterilemedi. Duyarlılık sayıları `akademik-ekler/gecmis-test-2026-12-30-duyarlilik-kapanis.json` dosyasındadır.
+**İptal edilen günün çıkarılmasının etkisi.** 08.02.2023 günü çıkarıldıktan sonra geçmiş test, plan sonuç görülmeden yazılarak bir kez daha tekrarlandı; Tablo 3 ve Tablo 4 bu hesabı gösterir. Doğruluk v1'de 0,06, v3'te 0,06 ve v4'te 0,03 puan azaldı, v2'de 0,02 puan arttı. Günlük AUC farkı (×100; %95 aralık) v1 için +0,02 [−0,13; +0,17], v2 için −0,01 [−0,16; +0,14], v3 için −0,02 [−0,18; +0,13] ve v4 için −0,17 [−0,33; +0,00] oldu. Farklar, iki hesapta da AUC'si bulunan 1.476 ortak günden hesaplandı. Önceki v4 ortalaması silinen 08.02.2023 gününü de (AUC ×100: 32,5) içerdiği için iki tablonun farkı −0,15, ortak günlerin farkı −0,17'dir. Ortak tahminlerin %3,6-%4,2'sinde tahmin yönü değişti. Önceki sayılar `akademik-ekler/gecmis-test-2026-12-30-8-subat-dahil.json` dosyasındadır. Duyarlılık hesabında, ikinci kaynaktan ayrılan 931 kapanış da o kaynaktan alındı. Bu durumda günlük AUC ×100 v1-v4 için sırasıyla 52,06; 52,36; 52,24 ve 52,01, doğruluk %52,74; %52,87; %51,85 ve %51,61 oldu. "Hep yükselir" kuralına üstünlük bu hesapta da gösterilemedi. Duyarlılık sayıları `akademik-ekler/gecmis-test-2026-12-30-duyarlilik-kapanis.json` dosyasındadır.
 
 **Tablo 4. Yıllara göre günlük AUC ×100**
 
@@ -199,7 +205,7 @@ Dört modelin kopyalarının günlük, haftalık, iki haftalık ve aylık yenide
 
 ![Şekil 1](akademik-ekler/sekil1.png)
 
-**Şekil 1. Yıllara göre günlük AUC ×100, geçmiş test (n = <!--g:gun-->1478<!--/--> gün). Kesikli çizgi rastgele sıralamayı gösterir.**
+**Şekil 1. Yıllara göre günlük AUC ×100, geçmiş test (n = <!--g:gun-->1.478<!--/--> gün). Kesikli çizgi rastgele sıralamayı gösterir.**
 
 ### 6.2 Canlı test
 
@@ -210,12 +216,12 @@ Testin başından bugüne, sonucu belli olan bütün tahminler:
 
 | Model | Biten gün | Tahmin | Doğruluk | Hep yükselir | Hep düşer | Günlük AUC | Güçlü al | Güçlü al isabeti | Güçlü al ort. 5g getiri | Maliyet sonrası (%0,30) | Tüm hisseler ort. | XU100 | AUC %95 aralığı |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| v1 | 13 | 1299 | %52,0 | %44,8 | %55,2 | 0,559 | 63 | %57,1 | +0,11% | -0,19% | -0,34% | +1,21% | [0,537; 0,578] (az gün: 13) |
+| v1 | 13 | 1.299 | %52,0 | %44,8 | %55,2 | 0,559 | 63 | %57,1 | +0,11% | -0,19% | -0,34% | +1,21% | [0,537; 0,578] (az gün: 13) |
 | v2 | 7 | 700 | %53,1 | %43,9 | %56,1 | 0,586 | 10 | %40,0 | -0,21% | -0,51% | -0,44% | +1,60% | yok (7 biten gün, en az 10 gerekir) |
 | v3 | 7 | 700 | %53,6 | %43,9 | %56,1 | 0,612 | 43 | %69,8 | +2,45% | +2,15% | -0,44% | +1,60% | yok (7 biten gün, en az 10 gerekir) |
 | v4 | 2 | 200 | %54,0 | %60,0 | %40,0 | 0,624 | 12 | %75,0 | +2,68% | +2,38% | +1,75% | +2,40% | yok (2 biten gün, en az 10 gerekir) |
 
-Aralık: günlük AUC ortalaması için 5 günlük dairesel blok bootstrap, 5000 tekrar. 30 günden az veriyle aralık gerçek belirsizliği olduğundan dar gösterir; bu durumda yorumda kullanılmaz.
+Aralık: günlük AUC ortalaması için 5 günlük dairesel blok bootstrap, 5.000 tekrar. 30 günden az veriyle aralık gerçek belirsizliği olduğundan dar gösterir; bu durumda yorumda kullanılmaz.
 
 Yalnız ortak biten günler (adil karşılaştırma):
 
@@ -228,9 +234,22 @@ Yalnız ortak biten günler (adil karşılaştırma):
 | v1-v3 | v1 | 7 | %54,1 | %43,9 | 0,579 | %57,1 (14) | -1,53% |
 | v1-v3 | v2 | 7 | %53,1 | %43,9 | 0,586 | %40,0 (10) | -0,51% |
 | v1-v3 | v3 | 7 | %53,6 | %43,9 | 0,612 | %69,8 (43) | +2,15% |
+
+En yüksek ve en düşük olasılıklı 10 hissenin 5 günlük ortalama getirisi (keşif amaçlı):
+
+| Model | Biten gün | En yüksek 10 | En düşük 10 | Fark | Farkın artı olduğu gün |
+|---|---|---|---|---|---|
+| v1 | 13 | +0,05% | -3,04% | +3,09% | 12 |
+| v2 | 7 | -0,13% | -3,74% | +3,61% | 7 |
+| v3 | 7 | +1,12% | -3,90% | +5,02% | 7 |
+| v4 | 2 | +0,81% | +0,10% | +0,70% | 2 |
+
+Bu ölçü 30.12.2026'da, ilk canlı sonuçlar görüldükten sonra eklendi. Maliyet dahil değildir ve ardışık günlerin dönemleri örtüşür; model seçiminde kullanılmaz.
 <!-- /CANLI:tablo -->
 
-29.12.2026 itibarıyla dört modelin doğruluğu da "hep yükselir" kuralının üstünde, "hep düşer" kuralının altındaydı. Biten günlerde piyasa çoğunlukla düştüğü için basit kuralların iyi olanı "hep düşer" idi.
+<!-- CANLI:kural -->
+30.12.2026 itibarıyla doğruluk v1, v2 ve v3 için "hep yükselir" kuralının üstünde, "hep düşer" kuralının altında; v4 için "hep yükselir" kuralının altında, "hep düşer" kuralının üstünde kaldı. Biten günlerde basit kuralların iyi olanı v1, v2 ve v3 için "hep düşer"; v4 için "hep yükselir" idi.
+<!-- /CANLI:kural -->
 
 ### 6.3 Öğrenen kopyalar (geçmiş test)
 
@@ -256,7 +275,11 @@ v4 kopyalarının donmuş v4'e göre AUC farkı günlük +0,56 [−0,12; +1,21],
 
 **AS3.** v2, v3 ve v4'ün günlük AUC değerleri v1'e yakın bulundu ve önceden ölçüt yazılan denemelerde (mum ile formasyon, haber) ölçüt sağlanmadı. H3 desteklenmedi. Bu sonuç, bilginin değersiz olduğunu değil, katkısının bu örneklemde ayırt edilemediğini gösterir.
 
-**AS4.** Canlı dönem henüz kısadır. Tablo 5 ve 6'daki sayılar bu soruyu yanıtlamak için yeterli değildir. 29.12.2026 itibarıyla dört modelin doğruluğu da "hep düşer" kuralının gerisindeydi.
+**AS4.** Canlı dönem henüz kısadır. Tablo 5 ve 6'daki sayılar bu soruyu yanıtlamak için yeterli değildir.
+
+<!-- CANLI:as4 -->
+30.12.2026 itibarıyla doğruluk, hiçbir modelde iki basit kuralın iyi olanını geçmedi.
+<!-- /CANLI:as4 -->
 
 **AS5.** Yeniden eğitimin ve geçmiş sonuçlara ağırlık verilmesinin iyileşme sağladığı gösterilemedi; donmuş modele göre bütün farkların %95 aralığı sıfırı içerdi. Alan bazlı paylaşım haftalık sıklıkta ilk tasarımdan daha iyi göründü, ancak bu fark sıkı aralıkta ayırt edilemedi. Eğitim sıklıkları arasında da ayırt edilebilir bir fark bulunmadı. v4'teki artış diğer modellerden büyük göründü, ancak bu karşılaştırma önceden planlanmamıştı ve aralıkları sıfırı içerdi (6.3). Kopyaların doğruluğu ve güçlü al isabeti donmuş modelleri geçmedi.
 
@@ -396,3 +419,4 @@ Farklar günlük AUC ×100 birimindedir; köşeli parantezler %95 güven aralı�
 | 29-30.12.2026 | Öğrenen kopyalar, alan bazlı ders | 2021-2026 | Günlük +0,18 [−0,22; +0,57]; haftalık +0,20 [−0,17; +0,57]; iki haftalık +0,24 [−0,13; +0,61]; aylık +0,18 [−0,16; +0,54] | Ölçüt sağlanmadı; canlı denemede izleniyor |
 | 30.12.2026 | Düzeltilmiş veriyle geçmiş test (v1-v4) | 2021-2026 | v1 +0,00 [−0,12; +0,13]; v2 −0,01 [−0,17; +0,14]; v3 −0,04 [−0,22; +0,14]; v4 −0,03 [−0,26; +0,19] | Ölçüm amaçlı; aynı gün aşağıdaki hesapla değiştirildi |
 | 30.12.2026 | 08.02.2023 çıkarılmış veriyle geçmiş test (v1-v4) | 2021-2026 | v1 +0,02 [−0,13; +0,17]; v2 −0,01 [−0,16; +0,14]; v3 −0,02 [−0,18; +0,13]; v4 −0,17 [−0,33; +0,00] | Ölçüm amaçlı; ana sonuç oldu |
+| 30.12.2026 | Duyarlılık: ayrıca 931 kapanış ikinci kaynaktan (v1-v4) | 2021-2026 | v1 +0,05 [−0,14; +0,24]; v2 +0,05 [−0,13; +0,22]; v3 +0,10 [−0,11; +0,31]; v4 −0,20 [−0,39; +0,01] | Ana sonucu değiştirmedi; yalnız duyarlılık |

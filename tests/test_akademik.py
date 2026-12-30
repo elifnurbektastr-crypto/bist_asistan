@@ -133,7 +133,22 @@ def test_makale_kurallari():
     assert not re.search("kanıtladı|çok başarılı", duz, re.I)
     j = json.loads(makale.GECMIS.read_text(encoding="utf-8"))
     for ad, en_mi, deger in ((x[2], bool(x[3]), x[4]) for x in makale.ISARET.finditer(m) if x[1] == "g"):
-        assert float(deger if en_mi else deger.replace(",", ".")) == pytest.approx(makale.gecmis_deger(j, ad), abs=0.051), ad
+        deger = deger.replace(",", "") if en_mi else deger.replace(".", "").replace(",", ".")
+        assert float(deger) == pytest.approx(makale.gecmis_deger(j, ad), abs=0.051), ad
+
+
+def test_kural_cumleleri_sayilarla_ayni():
+    q = lambda d, h: {"dogruluk": d, "hep_yukselir": h, "hep_duser": 1 - h}
+    o, g = {"v1": q(.52, .448), "v2": q(.531, .439), "v4": q(.54, .60)}, pd.Timestamp("2026-12-30")
+    assert akademik.kural_cumlesi(g, o) == ('30.12.2026 itibarıyla doğruluk v1 ve v2 için "hep yükselir" kuralının üstünde, "hep düşer" kuralının altında; '
+                                            'v4 için "hep yükselir" kuralının altında, "hep düşer" kuralının üstünde kaldı. '
+                                            'Biten günlerde basit kuralların iyi olanı v1 ve v2 için "hep düşer"; v4 için "hep yükselir" idi.')
+    assert "hiçbir modelde" in akademik.as4_cumlesi(g, o) and "yalnız v1 için" in akademik.as4_cumlesi(g, o | {"v1": q(.57, .448)})
+
+
+def test_binlik_ayirici():
+    assert akademik.n(1299) == "1.299" and akademik.n(700) == "700"
+    assert [makale._bicim(119425, 0, en) for en in (False, True)] == ["119.425", "119,425"] and makale._bicim(-0.3444, 2, False) == "-0,34"
 
 
 def test_html_tablo_ve_kacis():

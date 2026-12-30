@@ -51,6 +51,11 @@ def s(x, ondalik: int = 3) -> str:
     return "yok" if x is None or pd.isna(x) else f"{x:.{ondalik}f}".replace(".", ",")
 
 
+def n(x) -> str:
+    """Adet; binlik ayırıcı nokta (119.425)."""
+    return f"{int(x):,}".replace(",", ".")
+
+
 def tablo(basliklar: list[str], satirlar: list[list]) -> list[str]:
     h = lambda x: str(x).replace("|", "/")
     return ["| " + " | ".join(map(h, basliklar)) + " |", "|" + "---|" * len(basliklar), *("| " + " | ".join(map(h, r)) + " |" for r in satirlar), ""]
@@ -131,7 +136,7 @@ OLCU_BAS = ["Model", "Tahmin", "Doğruluk", "Hep yükselir", "Hep düşer", "Gü
 
 def olcu_satiri(ad: str, o: dict) -> list[str]:
     bos = "yok (güçlü al yok)"
-    return [ad, o["tahmin"], y(o["dogruluk"]), y(o["hep_yukselir"]), y(o["hep_duser"]), s(o["auc"]), o["guclu"], y(o["guclu_isabet"]) if o["guclu"] else bos,
+    return [ad, n(o["tahmin"]), y(o["dogruluk"]), y(o["hep_yukselir"]), y(o["hep_duser"]), s(o["auc"]), n(o["guclu"]), y(o["guclu_isabet"]) if o["guclu"] else bos,
             g(o["guclu_getiri"]) if o["guclu"] else bos, g(o["guclu_net"]) if o["guclu"] else bos, g(o["tum_getiri"]), g(o["xu100"])]
 
 
@@ -259,7 +264,7 @@ def birikimli(gun, modeller, endeks) -> tuple[list[str], dict[str, dict]]:
         return c + [f"Birikimli sonuç: {yok('henüz sonuçlanan tahmin yok')}", ""], o
     c += tablo([OLCU_BAS[0], "Biten gün", *OLCU_BAS[1:], "AUC %95 aralığı"],
                [(lambda r: [r[0], o[ad]["gun"], *r[1:], aralik(o[ad]["auc_gunluk"])])(olcu_satiri(ad, o[ad])) if ad in o else [ad, yok("henüz sonuçlanan günü yok"), *["yok"] * 12] for ad in modeller])
-    c += [f"Aralık: günlük AUC ortalaması için {BLOK} günlük dairesel blok bootstrap, {TEKRAR} tekrar. {YETERLI_GUN} günden az veriyle aralık gerçek belirsizliği olduğundan dar gösterir; bu durumda yorumda kullanılmaz.", "",
+    c += [f"Aralık: günlük AUC ortalaması için {BLOK} günlük dairesel blok bootstrap, {n(TEKRAR)} tekrar. {YETERLI_GUN} günden az veriyle aralık gerçek belirsizliği olduğundan dar gösterir; bu durumda yorumda kullanılmaz.", "",
           "Yalnız ortak biten günler (adil karşılaştırma):", ""]
     adlar = list(modeller)
     gruplar = [adlar] + ([[a for a in adlar if a in o]] if set(o) != set(adlar) else []) + ([adlar[:3]] if len(adlar) > 3 and set(adlar) == set(o) else [])
@@ -335,6 +340,33 @@ def gelistirme(gun, dizin, commitler: list[str]) -> list[str]:
     else:
         c += ["Bugün değişiklik veya deneme kaydı yok.", ""]
     return c + (["Günün kod değişiklikleri:", "", *(f"- {x}" for x in commitler), ""] if commitler else [])
+
+
+def _ve(adlar: list[str]) -> str:
+    return " ve ".join(filter(None, [", ".join(adlar[:-1]), adlar[-1]]))
+
+
+def kural_cumlesi(gun: pd.Timestamp, o: dict) -> str:
+    """Canlı doğruluğun iki basit kurala göre yeri; tabloyla aynı sayılardan üretilir."""
+    if not o:
+        return "Henüz sonuçlanan canlı tahmin yok."
+    yer = lambda a, b: "üstünde" if a > b + 1e-9 else "altında" if a < b - 1e-9 else "ile aynı düzeyde"
+    grup, iyi = {}, {}
+    for ad, q in o.items():
+        grup.setdefault((yer(q["dogruluk"], q["hep_yukselir"]), yer(q["dogruluk"], q["hep_duser"])), []).append(ad)
+        iyi.setdefault("hep yükselir" if q["hep_yukselir"] > q["hep_duser"] else "hep düşer" if q["hep_duser"] > q["hep_yukselir"] else "", []).append(ad)
+    kural = lambda ad, k: f'"{ad}" kuralı {k}' if k.startswith("ile") else f'"{ad}" kuralının {k}'
+    c = f"{gun:%d.%m.%Y} itibarıyla doğruluk " + "; ".join(f"{_ve(a)} için {kural('hep yükselir', u)}, {kural('hep düşer', d)}" for (u, d), a in grup.items()) + " kaldı."
+    return c + " Biten günlerde basit kuralların iyi olanı " + "; ".join(f'{_ve(a)} için "{k}"' if k else f"{_ve(a)} için eşit" for k, a in iyi.items()) + " idi."
+
+
+def as4_cumlesi(gun: pd.Timestamp, o: dict) -> str:
+    """Doğruluğu iki basit kuralın iyi olanını geçen modeller."""
+    if not o:
+        return "Henüz sonuçlanan canlı tahmin yok."
+    gecen = [ad for ad, q in o.items() if q["dogruluk"] > max(q["hep_yukselir"], q["hep_duser"]) + 1e-9]
+    return f"{gun:%d.%m.%Y} itibarıyla doğruluk, " + (f"yalnız {_ve(gecen)} için iki basit kuralın iyi olanını geçti." if 0 < len(gecen) < len(o) else
+                                                      "sonucu olan bütün modellerde iki basit kuralın iyi olanını geçti." if gecen else "hiçbir modelde iki basit kuralın iyi olanını geçmedi.")
 
 
 def makale_notu(gun, modeller, o, endeks) -> list[str]:

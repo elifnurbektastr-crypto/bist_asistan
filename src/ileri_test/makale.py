@@ -4,7 +4,7 @@ Metinde iki tür işaret vardır; GitHub'da görünmezler:
   <!--c:v1.dogruluk-->50,8<!--/-->     canlı test sayısı: her gün kayıtlardan yenilenir
   <!--g:v1.auc-->52,01<!--/-->         geçmiş test sayısı: DEĞİŞTİRİLMEZ, docs/akademik-ekler/gecmis-test.json ile karşılaştırılır
   <!-- CANLI:ad --> ... <!-- /CANLI:ad -->   her gün yeniden üretilen blok
-Yöntem ve yorum metnine dokunulmaz. Kayıtlarla uyuşmayan sayı ve kalan işler listelenir, mailde gösterilir.
+Yöntem ve yorum metnine dokunulmaz; yalnız basit kurallarla karşılaştırma cümleleri (kural, as4) bloktur. Kayıtlarla uyuşmayan sayı ve kalan işler listelenir, mailde gösterilir.
 """
 
 import json
@@ -27,8 +27,8 @@ BLOK = r"(<!-- CANLI:{0} -->\n)(.*?)(<!-- /CANLI:{0} -->)"
 def _bicim(x, ondalik: int, en: bool) -> str:
     if x is None or pd.isna(x):
         return "n/a" if en else "yok"
-    m = f"{x:.{ondalik}f}"
-    return m if en else m.replace(".", ",")
+    m = f"{x:,.{ondalik}f}"      # binlik ayırıcı: Türkçe 119.425, İngilizce 119,425
+    return m if en else m.translate(str.maketrans(",.", ".,"))
 
 
 def canli_sayilar(gun: pd.Timestamp, modeller: dict, o: dict) -> dict[str, tuple]:
@@ -73,7 +73,8 @@ def guncelle(gun: pd.Timestamp, modeller: dict, endeks: pd.DataFrame, yol: Path 
                 d, ond = sayilar[ad]
                 yeni = d if ond is None else _bicim(d, ond, en)
             else:
-                yeni = _bicim(gecmis_deger(j, ad), len(re.split("[.,]", eski)[1]) if re.search("[.,]", eski) else 0, en)
+                d = gecmis_deger(j, ad)
+                yeni = _bicim(d, len(re.split("[.,]", eski)[1]) if not isinstance(d, int) and re.search("[.,]", eski) else 0, en)
         except (KeyError, IndexError, TypeError, ValueError):
             uyari.append(f"UYUŞMAZLIK: metindeki '{ad}' sayısının kayıtlarda karşılığı bulunamadı")
             return m[0]
@@ -86,7 +87,8 @@ def guncelle(gun: pd.Timestamp, modeller: dict, endeks: pd.DataFrame, yol: Path 
         return f"<!--c:{ad}{m[3] or ''}-->{yeni}<!--/-->"
 
     metin = ISARET.sub(yenile, metin)
-    bloklar = {"tablo": ("Tablo 5-6 (canlı test)", [x for x in bolum5[2:]]), "gelisim": ("5.7 Günlük gelişim kaydı", _gelisim(dizin))}
+    bloklar = {"tablo": ("Tablo 5-6 (canlı test)", [x for x in bolum5[2:]]), "gelisim": ("5.7 Günlük gelişim kaydı", _gelisim(dizin)),
+               "kural": ("6.2 basit kural karşılaştırması", [a.kural_cumlesi(gun, o)]), "as4": ("7. Tartışma, AS4 karşılaştırması", [a.as4_cumlesi(gun, o)])}
     for ad, (baslik, satirlar) in bloklar.items():
         desen = re.compile(BLOK.format(ad), re.S)
         m = desen.search(metin)
