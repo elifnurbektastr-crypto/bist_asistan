@@ -129,7 +129,7 @@ def test_makale_kurallari():
     assert all(150 <= len(x.split()) <= 250 for x in (tr, en)), (len(tr.split()), len(en.split()))
     govde, kaynakca = duz.split("### Kaynakça")[0], duz.split("### Kaynakça")[1].split("### Ek A")[0]
     eserler = re.findall(r"^([A-ZÇĞİÖŞÜ][^,\n]+), .*?\((\d{4})\)", kaynakca, re.M)
-    assert len(eserler) == 6 and all(re.search(rf"{ad}[^\n(]*\({yil}\)", govde) for ad, yil in eserler)
+    assert len(eserler) == 11 and all(re.search(rf"{ad}[^\n(]*\({yil}\)", govde) for ad, yil in eserler)
     assert not re.search("kanıtladı|çok başarılı", duz, re.I)
     j = json.loads(makale.GECMIS.read_text(encoding="utf-8"))
     for ad, en_mi, deger in ((x[2], bool(x[3]), x[4]) for x in makale.ISARET.finditer(m) if x[1] == "g"):

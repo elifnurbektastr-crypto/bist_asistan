@@ -40,11 +40,15 @@ Hisse yönünü tahmin eden modellerin geçmiş veride iyi görünmesi kolaydır
 
 ## 3. Literatür
 
-Aşağıdaki eserler açılıp okundu; DOI veya yayıncı bağlantıları 29.12.2026'da denetlendi.
+Aşağıdaki eserler açılıp okundu; Fama (1970), Harvey vd. (2014) ve Künsch (1989) için bu çalışmayla ilgili bölümler okundu. Kaynaklar 29-30.12.2026'da denetlendi.
 
-**Etkin piyasa.** Özdemir (2022), BIST 100 endeksinin Ekim 2011-Ekim 2021 dönemindeki günlük, haftalık ve aylık kapanışlarını runs, varyans oranı ve birim kök testleriyle inceledi ve endeksin zayıf formda etkin olduğu sonucuna vardı. Hailu ve Vural (2020) ise 2010-2019 haftalık verisiyle altı banka hissesi ile BIST 100 ve BIST Banka endekslerini inceledi; testler çelişen sonuçlar verdi ve yazarlar genel bir hüküm vermenin güç olduğunu belirtti.
+**Etkin piyasa.** Fama (1970), piyasa etkinliğini fiyatların yansıttığı bilgiye göre zayıf, yarı güçlü ve güçlü biçim olarak ayırdı. Günlük getirilerde küçük bir bağımlılık bulunduğunu, ancak bundan yararlanan kuralların beklenen kazancının işlem maliyetiyle ortadan kalkacağını belirtti. Bu çalışmada v1 ve v2 ağırlıklı olarak geçmiş fiyat bilgisine, v3 ve v4 ise buna ek olarak kamuya açık haber ve bilanço bilgisine dayanır. Özdemir (2022), BIST 100 endeksinin Ekim 2011-Ekim 2021 dönemindeki günlük, haftalık ve aylık kapanışlarını runs, varyans oranı ve birim kök testleriyle inceledi ve endeksin zayıf formda etkin olduğu sonucuna vardı. Hailu ve Vural (2020) ise 2010-2019 haftalık verisiyle altı banka hissesi ile BIST 100 ve BIST Banka endekslerini inceledi; testler çelişen sonuçlar verdi ve yazarlar genel bir hüküm vermenin güç olduğunu belirtti.
 
 **Makine öğrenmesiyle getiri tahmini.** Gu vd. (2020), 1957-2016 döneminde yaklaşık 30.000 ABD hissesinde yöntemleri karşılaştırdı; ağaçların ve sinir ağlarının en iyi sonucu verdiğini, hisse düzeyinde aylık örneklem dışı R² değerinin %0,33-%0,40 aralığında kaldığını bildirdi. Bu düzey, öngörülebilirliğin küçük olmasının beklendiğini gösterir. Ke vd. (2017), bu çalışmada kullanılan LightGBM algoritmasını tanıttı.
+
+**Hisse düzeyinde yön tahmini.** Fischer ve Krauss (2017), 1992-2015 döneminde S&P 500 hisselerinin ertesi gün medyan getiriyi aşıp aşmayacağını tahmin etti. En yüksek ve en düşük olasılıklı onar hissede LSTM doğruluğu %54,3, iki yüzer hissede %51,4 oldu. 2010 sonrasında LSTM, işlem maliyetinden sonra sermayeyi yaklaşık olarak korudu; rassal orman kaybettirdi.
+
+**Çoklu deneme sorunu.** Bailey vd. (2014), deneme sayısı bildirilmeyen bir geçmiş testte aşırı uyum riskinin değerlendirilemeyeceğini belirtti. Harvey vd. (2014), çok sayıda denemeyi hesaba katmak için yeni bulgularda 2 yerine 3'ün üstünde t değeri önerdi. Bu nedenle bu çalışmada başarısız denemeler de raporlandı.
 
 **BIST çalışmaları.** Kılıç vd. (2014), 2002-2013 haftalık verisiyle BIST 100 yönünü yapay sinir ağlarıyla tahmin etti; test örnekleminde %65,7-%67,8 doğruluk bildirdi. Eğitim ve test gözlemleri zamana göre değil rastgele ayrıldı. Büyükkör ve Doğan (2024), BIST 100 yönünü teknik göstergeler ve ağaç topluluklarıyla tahmin etti ve %89,7-%90,4 doğruluk bildirdi; göstergeler, üstel düzgünleştirme uygulanmış fiyatlardan hesaplandı.
 
@@ -55,11 +59,10 @@ Aşağıdaki eserler açılıp okundu; DOI veya yayıncı bağlantıları 29.12.
 | Özdemir (2022) | BIST 100, 2011-2021, günlük/haftalık/aylık | Runs, varyans oranı, birim kök testleri | Zayıf formda etkin | Tahmin modeli yok; endeks düzeyi |
 | Hailu ve Vural (2020) | 6 banka hissesi ve 2 endeks, 2010-2019, haftalık | Otokorelasyon, runs, birim kök | Testler çelişiyor | Tek sektör; tahmin modeli yok |
 | Gu vd. (2020) | Yaklaşık 30.000 ABD hissesi, 1957-2016, aylık | Doğrusal modeller, ağaçlar, sinir ağları | Aylık R² %0,33-%0,40 (ağaç ve sinir ağı) | ABD; getiri büyüklüğü tahmini; canlı test yok |
+| Fischer ve Krauss (2017) | S&P 500 hisseleri, 1992-2015, günlük | LSTM, rassal orman, derin ağ, lojistik regresyon | Uç onar hissede doğruluk %54,3 (LSTM) | ABD; ertesi gün medyana göre yön; canlı test yok |
 | Ke vd. (2017) | Genel veri kümeleri | LightGBM algoritması | Benzer doğrulukla daha hızlı eğitim | Finansal uygulama değil |
 | Kılıç vd. (2014) | BIST 100, 2002-2013, haftalık | Yapay sinir ağı | Test doğruluğu %65,7-%67,8 | Endeks; rastgele ayrım; canlı test yok |
 | Büyükkör ve Doğan (2024) | BIST 100, üç yıl, günlük | Rassal orman, XGBoost, CatBoost | Doğruluk %89,7-%90,4 | Endeks; düzgünleştirilmiş girdi; canlı test yok |
-
-Fama (1970), Kara vd. (2011), Künsch (1989), Harvey vd. (2016), Bailey vd. (2014) ile Fischer ve Krauss (2018) tam metinleri açılamadığı için kaynak olarak kullanılmadı: DOĞRULANACAK.
 
 ## 4. Veri ve Yöntem
 
@@ -112,7 +115,7 @@ Her model iki basamaklıdır. Önce bütün hisselerle ortak bir LightGBM sını
 - **Karşılaştırma kuralları:** "Hep yükselir" ve "hep düşer".
 - **Günlük AUC:** Aynı gün yükselen bir hisseye düşenden yüksek olasılık verilme oranı; günlerin ortalaması alındı. 0,50 rastgele sıralamaya karşılık gelir. Hisse seçimini piyasa yönünden ayırdığı için ana ölçüt olarak kullanıldı.
 - **Güçlü al:** Olasılığı 0,60'ın üstündeki tahminler.
-- **Güven aralığı:** Geçmiş testte yıl içinde 10 günlük dairesel blok bootstrap (5.000 tekrar); canlı testte 5 günlük bloklar. Canlı testte aralık en az 10 biten günle hesaplandı, 30 günden önce yorumlanmadı.
+- **Güven aralığı:** Geçmiş testte yıl içinde 10 günlük dairesel blok bootstrap (5.000 tekrar); canlı testte 5 günlük bloklar. Canlı testte aralık en az 10 biten günle hesaplandı, 30 günden önce yorumlanmadı. Blok bootstrap yaklaşımı Künsch'e (1989) dayanır; burada blokların dönemin sonundan başına sardığı dairesel biçimi kullanıldı.
 - **Maliyet:** Canlı testte al-sat toplamı %0,30.
 - **Uç grup farkı (keşif amaçlı):** Her gün en yüksek olasılıklı 10 hissenin ortalama 5 günlük getirisinden en düşük olasılıklı 10 hisseninki çıkarıldı; günlerin ortalaması verildi. Ölçü 30.12.2026'da, ilk canlı sonuçlar görüldükten sonra eklendi. Bu yüzden önceden belirlenmiş bir ölçüt değildir ve model seçiminde kullanılmaz. Maliyet dahil değildir; ardışık günlerin dönemleri örtüşür.
 
@@ -299,15 +302,25 @@ Bu aşamada, incelenen modellerin beş günlük yönü basit kuraldan daha doğr
 
 ### Kaynakça
 
+Bailey, D. H., Borwein, J. M., López de Prado, M. ve Zhu, Q. J. (2014). Pseudo-mathematics and financial charlatanism: The effects of backtest overfitting on out-of-sample performance. *Notices of the American Mathematical Society*, *61*(5), 458-471. https://doi.org/10.1090/noti1105
+
 Büyükkör, Y. ve Doğan, S. (2024). Borsa endeks yönünün ağaç tabanlı topluluk makine öğrenmesi yöntemleri ile tahmini: BİST-100 örneği. *Bingöl Üniversitesi Sosyal Bilimler Enstitüsü Dergisi*, *27*, 324-335. https://doi.org/10.29029/busbed.1391790
+
+Fama, E. F. (1970). Efficient capital markets: A review of theory and empirical work. *The Journal of Finance*, *25*(2), 383-417. https://www.jstor.org/stable/2325486
+
+Fischer, T. ve Krauss, C. (2017). *Deep learning with long short-term memory networks for financial market predictions* (FAU Discussion Papers in Economics No. 11/2017). Friedrich-Alexander-Universität Erlangen-Nürnberg. https://hdl.handle.net/10419/157808
 
 Gu, S., Kelly, B. ve Xiu, D. (2020). Empirical asset pricing via machine learning. *The Review of Financial Studies*, *33*(5), 2223-2273. https://doi.org/10.1093/rfs/hhaa009
 
 Hailu, S. M. ve Vural, G. (2020). Testing the weak form market efficiency of Borsa Istanbul: An empirical evidence from Turkish banking sector stocks. *Journal of Economics, Finance and Accounting*, *7*(3), 236-249. https://doi.org/10.17261/Pressacademia.2020.1291
 
+Harvey, C. R., Liu, Y. ve Zhu, H. (2014). *…and the cross-section of expected returns* (NBER Working Paper No. 20592). National Bureau of Economic Research. https://www.nber.org/papers/w20592
+
 Ke, G., Meng, Q., Finley, T., Wang, T., Chen, W., Ma, W., Ye, Q. ve Liu, T.-Y. (2017). LightGBM: A highly efficient gradient boosting decision tree. *Advances in Neural Information Processing Systems*, *30*. https://proceedings.neurips.cc/paper_files/paper/2017/file/6449f44a102fde848669bdd9eb6b76fa-Paper.pdf
 
 Kılıç, S. B., Paksoy, S. ve Genç, T. (2014). Forecasting the direction of BIST 100 returns with artificial neural network models. *International Journal of Latest Trends in Finance and Economic Sciences*, *4*(3), 759-765. https://um.edu.mt/library/oar/bitstream/123456789/70872/1/Forecasting_the_direction_of_BIST_100_returns_with_artificial_neural_network_models.pdf
+
+Künsch, H. R. (1989). The jackknife and the bootstrap for general stationary observations. *The Annals of Statistics*, *17*(3), 1217-1241. https://doi.org/10.1214/aos/1176347265
 
 Özdemir, M. (2022). Etkin piyasa hipotezinin yapısal kırılmalı ve doğrusal olmayan birim kök testleri ile analizi: Borsa İstanbul üzerine bir uygulama. *EKOIST Journal of Econometrics and Statistics*, *37*, 257-282. https://doi.org/10.26650/ekoist.2022.37.1135040
 
