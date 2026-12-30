@@ -6,6 +6,8 @@ Yazar: Elifnur Bektaş, İstanbul Gedik Üniversitesi, Yönetim Bilişim Sisteml
 
 İletişim: elifnurbektas.tr@gmail.com, https://github.com/elifnurbektastr-crypto
 
+ORCID: https://orcid.org/0009-0000-4944-0726
+
 ## 1. Özet
 
 **Amaç.** Bu çalışmada, Borsa İstanbul (BIST) hisselerinin beş işlem günlük getiri yönünün makine öğrenmesiyle tahmin edilip edilemeyeceği incelendi. **Veri.** Fiyat, Kamuyu Aydınlatma Platformu (KAP) bildirimi ve çeyreklik bilanço verileri kullanıldı; geçmiş testte 2021-2026 döneminde 81 hisse için model başına <!--g:tahmin-->119346<!--/--> tahmin değerlendirildi. **Yöntem.** Bilgi kümesi giderek genişleyen dört LightGBM modeli (v1-v4) ileriye yürüyen doğrulamayla sınandı. Modeller donduruldu ve her tahminin seans açılmadan parmak iziyle kaydedildiği bir canlı test başlatıldı. **Bulgu.** Geçmiş testte doğruluk %<!--g:v4.dogruluk-->51,76<!--/--> ile %<!--g:v2.dogruluk-->52,83<!--/--> arasında kaldı; "hep yükselir" kuralının doğruluğu %<!--g:hep_yukselir-->53,0<!--/--> idi. Aynı gün içinde hisseleri sıralama gücü (günlük AUC ×100) <!--g:v1.auc-->52,01<!--/--> ile <!--g:v2.auc-->52,32<!--/--> arasında hesaplandı ve rastgele sıralamanın (50) az üzerindeydi. Canlı testte v1 için <!--c:v1.gun-->12<!--/--> gün sonuçlandı; doğruluk %<!--c:v1.dogruluk-->51,2<!--/-->, aynı günlerde "hep yükselir" oranı %<!--c:v1.hep_yukselir-->41,0<!--/--> oldu. **Sonuç.** Zayıf bir sıralama bilgisi gözlendi, ancak yön doğruluğunda basit kurala üstünlük gösterilemedi. Mum, formasyon, haber ve bilanço bilgisinin ek katkısı bu örneklemde ayırt edilemedi. Canlı dönem, modeller arasında seçim yapmak için henüz kısadır.
