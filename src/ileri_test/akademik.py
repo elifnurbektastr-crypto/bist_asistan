@@ -25,6 +25,7 @@ from src.ileri_test.karsilastirma import gunluk_auc
 log = logging.getLogger("ileri_test")
 DIZIN = config.KOK_DIZIN / "docs" / "akademik-gunluk"
 MALIYET = 0.003           # al-sat toplamı
+UC_HISSE = 10            # sıralamanın iki ucundan alınan hisse sayısı
 BLOK, TEKRAR, TOHUM = 5, 5000, 2026   # 5 günlük getiriler örtüştüğü için ardışık 5 günlük bloklar
 EN_AZ_GUN = 10            # bundan az biten günde güven aralığı hesaplanmaz
 YETERLI_GUN = 30          # bundan az günde aralık "az gün" uyarısı taşır ve yorumda kullanılmaz
@@ -103,6 +104,25 @@ def bitenler(t: pd.DataFrame, gun: pd.Timestamp) -> pd.DataFrame:
     b = t[t["gerceklesen_getiri"].notna() & (t["cikis_tarihi"] <= gun)]
     pay = b.groupby("tahmin_tarihi").size() / t.groupby("tahmin_tarihi").size()
     return b[b["tahmin_tarihi"].isin(pay.index[pay >= 0.9])]
+
+
+def uc_farki(t: pd.DataFrame, n: int = UC_HISSE) -> pd.DataFrame:
+    """Gün gün: en yüksek ve en düşük olasılıklı n hissenin ortalama 5 günlük getirisi ve farkı. Hissesi 2n'den az gün girmez."""
+    satir = {}
+    for d, x in t.groupby("tahmin_tarihi"):
+        x = x[x["gerceklesen_getiri"].notna()].sort_values(["yukselis_olasiligi", "kod"], ascending=[False, True])
+        if len(x) >= 2 * n:
+            ust, alt = x["gerceklesen_getiri"].head(n).mean(), x["gerceklesen_getiri"].tail(n).mean()
+            satir[d] = {"ust": ust, "alt": alt, "fark": ust - alt}
+    return pd.DataFrame.from_dict(satir, orient="index", columns=["ust", "alt", "fark"])
+
+
+UC_BAS = ["Model", "Biten gün", f"En yüksek {UC_HISSE}", f"En düşük {UC_HISSE}", "Fark", "Farkın artı olduğu gün"]
+
+
+def uc_satiri(ad: str, t: pd.DataFrame) -> list[str] | None:
+    u = uc_farki(t)
+    return [ad, str(len(u)), g(u["ust"].mean()), g(u["alt"].mean()), g(u["fark"].mean()), str(int((u["fark"] > 0).sum()))] if len(u) else None
 
 
 OLCU_BAS = ["Model", "Tahmin", "Doğruluk", "Hep yükselir", "Hep düşer", "Günlük AUC", "Güçlü al", "Güçlü al isabeti", "Güçlü al ort. 5g getiri",
@@ -254,7 +274,11 @@ def birikimli(gun, modeller, endeks) -> tuple[list[str], dict[str, dict]]:
         for a in grup if ortak else []:
             q = olc(biten[a][biten[a]["tahmin_tarihi"].isin(ortak)], endeks)
             satir.append([ad, a, q["gun"], y(q["dogruluk"]), y(q["hep_yukselir"]), s(q["auc"]), f"{y(q['guclu_isabet'])} ({q['guclu']})", g(q["guclu_net"])])
-    return c + tablo(["Karşılaştırma", "Model", "Ortak gün", "Doğruluk", "Hep yükselir", "Günlük AUC", "Güçlü al isabeti (sayı)", "Güçlü al getirisi, maliyet sonrası"], satir), o
+    c += tablo(["Karşılaştırma", "Model", "Ortak gün", "Doğruluk", "Hep yükselir", "Günlük AUC", "Güçlü al isabeti (sayı)", "Güçlü al getirisi, maliyet sonrası"], satir)
+    if uc := [r for ad, x in biten.items() if (r := uc_satiri(ad, x))]:
+        c += [f"En yüksek ve en düşük olasılıklı {UC_HISSE} hissenin 5 günlük ortalama getirisi (keşif amaçlı):", "", *tablo(UC_BAS, uc),
+              "Bu ölçü 30.12.2026'da, ilk canlı sonuçlar görüldükten sonra eklendi. Maliyet dahil değildir ve ardışık günlerin dönemleri örtüşür; model seçiminde kullanılmaz.", ""]
+    return c, o
 
 
 def _degisim(df: pd.DataFrame | None, gun: pd.Timestamp) -> float:

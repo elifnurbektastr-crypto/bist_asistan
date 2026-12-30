@@ -114,6 +114,7 @@ Her model iki basamaklıdır. Önce bütün hisselerle ortak bir LightGBM sını
 - **Güçlü al:** Olasılığı 0,60'ın üstündeki tahminler.
 - **Güven aralığı:** Geçmiş testte yıl içinde 10 günlük dairesel blok bootstrap (5.000 tekrar); canlı testte 5 günlük bloklar. Canlı testte aralık en az 10 biten günle hesaplandı, 30 günden önce yorumlanmadı.
 - **Maliyet:** Canlı testte al-sat toplamı %0,30.
+- **Uç grup farkı (keşif amaçlı):** Her gün en yüksek olasılıklı 10 hissenin ortalama 5 günlük getirisinden en düşük olasılıklı 10 hisseninki çıkarıldı; günlerin ortalaması verildi. Ölçü 30.12.2026'da, ilk canlı sonuçlar görüldükten sonra eklendi. Bu yüzden önceden belirlenmiş bir ölçüt değildir ve model seçiminde kullanılmaz. Maliyet dahil değildir; ardışık günlerin dönemleri örtüşür.
 
 ### 4.7 Canlı test kuralları
 

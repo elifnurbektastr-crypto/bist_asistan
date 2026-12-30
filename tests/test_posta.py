@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.ileri_test import kayit, posta
+from src.ileri_test import akademik, kayit, ogrenen, posta
 
 GUN = pd.Timestamp("2026-12-25")   # cuma
 
@@ -137,4 +137,43 @@ def test_ayrintilar_sinyal_acik_ve_yanlis_nedeni(tmp_path, veri):
 
 def test_sonucu_olmayan_model_aciklanir(kok, veri):
     m, s = posta.durum_topla(GUN, veri, kok)
-    assert "v1, v2, haftalik/v1: isabeti henüz boş" in posta.icerik(GUN, m, s)[1] and "04.01" in posta.icerik(GUN, m, s)[1]
+    assert "v1, v2, haftalik/v1: isabeti henüz boş" in posta.icerik(GUN, m, s)[1] and "05.01" in posta.icerik(GUN, m, s)[1]
+
+
+def test_ilk_sonuc_tarihi_tatili_atlar():
+    assert posta.islem_gunu_ekle(pd.Timestamp("2026-12-29"), 6) == pd.Timestamp("2027-01-07")     # 1 Ocak sayılmaz
+    assert posta.islem_gunu_ekle(pd.Timestamp("2026-12-07"), 6) == pd.Timestamp("2026-12-15")
+
+
+def test_egitim_uyarisi_maile_girer(kok, veri):
+    ogrenen.uyari_yaz(GUN, ["haftalik/v1: model farklı"], kok)
+    ogrenen.uyari_yaz(GUN, [], kok)                                  # aynı gün ikinci çalışma uyarıyı silmez
+    _, s = posta.durum_topla(GUN, veri, kok)
+    assert s == ["öğrenen kopya: haftalik/v1: model farklı"]
+    ogrenen.uyari_yaz(GUN + pd.Timedelta(days=3), [], kok)            # yeni gün temiz başlar
+    assert posta.egitim_uyarilari(GUN, kok) == [] and posta.egitim_uyarilari(GUN + pd.Timedelta(days=3), kok) == []
+    (kok / ogrenen.UYARI).write_text("bozuk", encoding="utf-8")
+    assert any("okunamadı" in x for x in posta.durum_topla(GUN, veri, kok)[1])
+
+
+def test_uc_farki_elle_hesapla_ayni():
+    p = np.linspace(0.3, 0.7, 30)
+    t = pd.DataFrame({"tahmin_tarihi": GUN, "kod": [f"H{i:02d}" for i in range(30)], "yukselis_olasiligi": p, "gerceklesen_getiri": np.arange(30) / 100})
+    u = akademik.uc_farki(t).iloc[0]
+    assert u["ust"] == pytest.approx(0.245) and u["alt"] == pytest.approx(0.045) and u["fark"] == pytest.approx(0.20)
+    assert akademik.uc_farki(t.head(19)).empty and akademik.uc_satiri("v1", t.head(19)) is None
+
+
+def test_acik_sinyalin_yaninda_endeks_ve_hep_duser(tmp_path, veri):
+    for g in ("2026-12-10", "2026-12-23", "2026-12-25"):
+        kayit.tahmin_kaydet(_tahmin(), g, "x", simdi=_z(f"{g} 19:40"), dizin=tmp_path)
+    for i in range(30):
+        veri[f"H{i}.IS"]["duz_acilis"] = np.linspace(10, 13, 19)      # 100 hissenin 30'u yükselir
+    endeks = pd.DataFrame({"duz_acilis": 100.0, "duz_kapanis": 100.0}, index=veri["H0.IS"].index)
+    endeks.loc["2026-12-25", "duz_kapanis"] = 103.0
+    m, s = posta.durum_topla(GUN, veri, tmp_path)
+    acik = dict(posta.ayrintilar(GUN, m, endeks))["Sonucu beklenen güçlü al sinyalleri"]
+    assert acik[0][-1] == "XU100" and acik[1][1] == "23.12" and acik[1][-1] == "+3,0%"
+    assert dict(posta.ayrintilar(GUN, m))["Sonucu beklenen güçlü al sinyalleri"][1][-1] == "–"      # endeks yoksa mail yine gider
+    metin = posta.icerik(GUN, m, s)[1]
+    assert "Hep yükselir | Hep düşer" in metin and "%30,0 | %70,0" in metin

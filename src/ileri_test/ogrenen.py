@@ -49,6 +49,7 @@ GORUR = {m: [a for a, o in ALAN.items() if set(o) <= set(oz)] for m, oz in OZ.it
 HEDEF = ["hedef_yon", "hedef_getiri", "hedef_bitis_yon"]
 HAFTA_BASI = pd.Timestamp("2020-12-28")
 DIZIN = config.VERI_DIZINI / "ogrenen"
+UYARI = "ogrenen_uyari.json"  # son akşamın eğitim uyarıları (durum maili için)
 YENI = "yeni.parquet"    # taban: geçmiş satırlar + geçmiş ders ağırlıkları; yeni: canlıda tamamlanan satırlar
 EN_AZ_OZEL = 750
 _T: pd.DataFrame | None = None
@@ -319,8 +320,16 @@ def gun_isle(gun: pd.Timestamp, t: pd.DataFrame, bugun: pd.DataFrame, takvim: pd
     return sorunlar
 
 
+def uyari_yaz(gun: pd.Timestamp, sorunlar: list[str], kok: Path = kayit.IT_DIZINI) -> None:
+    """O akşamın uyarıları; durum maili buradan okur. Aynı gün yeniden çalışırsa öncekiler korunur."""
+    yol, g = kok / UYARI, f"{gun:%Y-%m-%d}"
+    eski = json.loads(yol.read_text(encoding="utf-8")) if yol.exists() else {}
+    hepsi = list(dict.fromkeys([*(eski["uyarilar"] if eski.get("gun") == g else []), *sorunlar]))
+    yol.write_text(json.dumps({"gun": g, "uyarilar": hepsi}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+
+
 def _commit(gun: pd.Timestamp) -> None:
-    yollar = [f"ileri_test/{s}" for s in SIKLIKLAR if (config.KOK_DIZIN / "ileri_test" / s).exists()]
+    yollar = [f"ileri_test/{s}" for s in [*SIKLIKLAR, UYARI] if (config.KOK_DIZIN / "ileri_test" / s).exists()]
     for k in (["add", "--", *yollar], ["commit", "-m", f"İleri test: {gun:%Y-%m-%d} öğrenen kopyalar", "--", *yollar],
               ["pull", "--rebase", "--autostash", "origin", "main"], ["push", "origin", "HEAD"]):
         s = subprocess.run(["git", *k], cwd=config.KOK_DIZIN, capture_output=True, text=True, encoding="utf-8", timeout=180)
@@ -356,6 +365,7 @@ def gunluk(yerel: bool = False, kok: Path = kayit.IT_DIZINI) -> None:
     sorunlar = gun_isle(gun, egitim_tablosu(taban, yeni, kok), gun_satirlari(canli, gun), endeks.index, kapanis, kok, simdi)
     for x in sorunlar:
         log.warning("%s", x)
+    uyari_yaz(gun, sorunlar, kok)
     log.info("%s: öğrenen kopyalar kaydedildi (%d yeni eğitim satırı).", gun.date(), len(yeni))
     if not yerel:
         _commit(gun)
