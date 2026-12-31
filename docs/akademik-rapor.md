@@ -1,6 +1,6 @@
 # Borsa İstanbul Hisselerinde Beş Günlük Yön Tahmini: Dondurulmuş Modellerle Geçmiş ve Canlı Test
 
-*Taslak. Canlı sayıların son güncellemesi: <!--c:tarih-->30.12.2026<!--/-->. Ön bulgular içerir; hakem değerlendirmesinden geçmemiştir.*
+*Taslak. Canlı sayıların son güncellemesi: <!--c:tarih-->31.12.2026<!--/-->. Ön bulgular içerir; hakem değerlendirmesinden geçmemiştir.*
 
 Yazar: Elifnur Bektaş, İstanbul Gedik Üniversitesi, Yönetim Bilişim Sistemleri Bölümü (lisans öğrencisi, 2. sınıf)
 
@@ -10,13 +10,13 @@ ORCID: https://orcid.org/0009-0000-4944-0726
 
 ## 1. Özet
 
-**Amaç.** Bu çalışmada, Borsa İstanbul (BIST) hisselerinin beş işlem günlük getiri yönünün makine öğrenmesiyle tahmin edilip edilemeyeceği incelendi. **Veri.** Fiyat, Kamuyu Aydınlatma Platformu (KAP) bildirimi ve çeyreklik bilanço verileri kullanıldı; geçmiş testte 2021-2026 döneminde 81 hisse için model başına <!--g:tahmin-->119.425<!--/--> tahmin değerlendirildi. **Yöntem.** Bilgi kümesi giderek genişleyen dört LightGBM modeli (v1-v4) ileriye yürüyen doğrulamayla sınandı. Modeller donduruldu ve her tahminin seans açılmadan parmak iziyle kaydedildiği bir canlı test başlatıldı. **Bulgu.** Geçmiş testte doğruluk %<!--g:v4.dogruluk-->51,70<!--/--> ile %<!--g:v2.dogruluk-->52,82<!--/--> arasında kaldı; "hep yükselir" kuralının doğruluğu %<!--g:hep_yukselir-->53,0<!--/--> idi. Aynı gün içinde hisseleri sıralama gücü (günlük AUC ×100) <!--g:v1.auc-->52,03<!--/--> ile <!--g:v2.auc-->52,31<!--/--> arasında hesaplandı ve rastgele sıralamanın (50) az üzerindeydi. Canlı testte v1 için <!--c:v1.gun-->13<!--/--> gün sonuçlandı; doğruluk %<!--c:v1.dogruluk-->52,0<!--/-->, aynı günlerde "hep yükselir" oranı %<!--c:v1.hep_yukselir-->44,8<!--/-->, "hep düşer" oranı %<!--c:v1.hep_duser-->55,2<!--/--> oldu. **Sonuç.** Zayıf bir sıralama bilgisi gözlendi, ancak yön doğruluğunda basit kurala üstünlük gösterilemedi. Mum, formasyon, haber ve bilanço bilgisinin ek katkısı bu örneklemde ayırt edilemedi. Canlı dönem, modeller arasında seçim yapmak için henüz kısadır.
+**Amaç.** Bu çalışmada, Borsa İstanbul (BIST) hisselerinin beş işlem günlük getiri yönünün makine öğrenmesiyle tahmin edilip edilemeyeceği incelendi. **Veri.** Fiyat, Kamuyu Aydınlatma Platformu (KAP) bildirimi ve çeyreklik bilanço verileri kullanıldı; geçmiş testte 2021-2026 döneminde 81 hisse için model başına <!--g:tahmin-->119.425<!--/--> tahmin değerlendirildi. **Yöntem.** Bilgi kümesi giderek genişleyen dört LightGBM modeli (v1-v4) ileriye yürüyen doğrulamayla sınandı. Modeller donduruldu ve her tahminin seans açılmadan parmak iziyle kaydedildiği bir canlı test başlatıldı. **Bulgu.** Geçmiş testte doğruluk %<!--g:v4.dogruluk-->51,70<!--/--> ile %<!--g:v2.dogruluk-->52,82<!--/--> arasında kaldı; "hep yükselir" kuralının doğruluğu %<!--g:hep_yukselir-->53,0<!--/--> idi. Aynı gün içinde hisseleri sıralama gücü (günlük AUC ×100) <!--g:v1.auc-->52,03<!--/--> ile <!--g:v2.auc-->52,31<!--/--> arasında hesaplandı ve rastgele sıralamanın (50) az üzerindeydi. Canlı testte v1 için <!--c:v1.gun-->14<!--/--> gün sonuçlandı; doğruluk %<!--c:v1.dogruluk-->52,9<!--/-->, aynı günlerde "hep yükselir" oranı %<!--c:v1.hep_yukselir-->48,1<!--/-->, "hep düşer" oranı %<!--c:v1.hep_duser-->51,9<!--/--> oldu. **Sonuç.** Zayıf bir sıralama bilgisi gözlendi, ancak yön doğruluğunda basit kurala üstünlük gösterilemedi. Mum, formasyon, haber ve bilanço bilgisinin ek katkısı bu örneklemde ayırt edilemedi. Canlı dönem, modeller arasında seçim yapmak için henüz kısadır.
 
 **Anahtar kelimeler:** Borsa İstanbul, yön tahmini, LightGBM, ileriye yürüyen doğrulama, canlı test
 
 ### Abstract
 
-**Purpose.** This study examined whether the five-trading-day return direction of Borsa Istanbul (BIST) stocks can be predicted with machine learning. **Data.** Prices, Public Disclosure Platform (KAP) announcements and quarterly financial statements were used; in the historical test, <!--g:tahmin:en-->119,425<!--/--> predictions per model were evaluated for 81 stocks over 2021-2026. **Method.** Four LightGBM models (v1-v4) with progressively larger information sets were assessed with walk-forward validation. The models were then frozen, and a live test was started in which every prediction is recorded with a cryptographic hash before the next session opens. **Findings.** Historical accuracy ranged from <!--g:v4.dogruluk:en-->51.70<!--/-->% to <!--g:v2.dogruluk:en-->52.82<!--/-->%, whereas the "always up" rule reached <!--g:hep_yukselir:en-->53.0<!--/-->%. The ability to rank stocks within a day (daily AUC ×100) was between <!--g:v1.auc:en-->52.03<!--/--> and <!--g:v2.auc:en-->52.31<!--/-->, slightly above random ranking (50). In the live test, <!--c:v1.gun:en-->13<!--/--> days were completed for v1; accuracy was <!--c:v1.dogruluk:en-->52.0<!--/-->% against <!--c:v1.hep_yukselir:en-->44.8<!--/-->% for "always up" and <!--c:v1.hep_duser:en-->55.2<!--/-->% for "always down" on the same days. **Conclusion.** Weak ranking information was observed, but no directional advantage over the simple rule was shown. The additional contribution of candlestick, chart-pattern, news and balance-sheet information could not be distinguished in this sample. The live period is still too short to choose between models.
+**Purpose.** This study examined whether the five-trading-day return direction of Borsa Istanbul (BIST) stocks can be predicted with machine learning. **Data.** Prices, Public Disclosure Platform (KAP) announcements and quarterly financial statements were used; in the historical test, <!--g:tahmin:en-->119,425<!--/--> predictions per model were evaluated for 81 stocks over 2021-2026. **Method.** Four LightGBM models (v1-v4) with progressively larger information sets were assessed with walk-forward validation. The models were then frozen, and a live test was started in which every prediction is recorded with a cryptographic hash before the next session opens. **Findings.** Historical accuracy ranged from <!--g:v4.dogruluk:en-->51.70<!--/-->% to <!--g:v2.dogruluk:en-->52.82<!--/-->%, whereas the "always up" rule reached <!--g:hep_yukselir:en-->53.0<!--/-->%. The ability to rank stocks within a day (daily AUC ×100) was between <!--g:v1.auc:en-->52.03<!--/--> and <!--g:v2.auc:en-->52.31<!--/-->, slightly above random ranking (50). In the live test, <!--c:v1.gun:en-->14<!--/--> days were completed for v1; accuracy was <!--c:v1.dogruluk:en-->52.9<!--/-->% against <!--c:v1.hep_yukselir:en-->48.1<!--/-->% for "always up" and <!--c:v1.hep_duser:en-->51.9<!--/-->% for "always down" on the same days. **Conclusion.** Weak ranking information was observed, but no directional advantage over the simple rule was shown. The additional contribution of candlestick, chart-pattern, news and balance-sheet information could not be distinguished in this sample. The live period is still too short to choose between models.
 
 **Keywords:** Borsa Istanbul, direction prediction, LightGBM, walk-forward validation, live test
 
@@ -209,17 +209,17 @@ Dört modelin kopyalarının günlük, haftalık, iki haftalık ve aylık yenide
 
 ### 6.2 Canlı test
 
-**Tablo 5 ve Tablo 6. Canlı test: bütün biten günler ve yalnız ortak biten günler** (son güncelleme <!--c:tarih-->30.12.2026<!--/-->)
+**Tablo 5 ve Tablo 6. Canlı test: bütün biten günler ve yalnız ortak biten günler** (son güncelleme <!--c:tarih-->31.12.2026<!--/-->)
 
 <!-- CANLI:tablo -->
 Testin başından bugüne, sonucu belli olan bütün tahminler:
 
 | Model | Biten gün | Tahmin | Doğruluk | Hep yükselir | Hep düşer | Günlük AUC | Güçlü al | Güçlü al isabeti | Güçlü al ort. 5g getiri | Maliyet sonrası (%0,30) | Tüm hisseler ort. | XU100 | AUC %95 aralığı |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| v1 | 13 | 1.299 | %52,0 | %44,8 | %55,2 | 0,559 | 63 | %57,1 | +0,11% | -0,19% | -0,34% | +1,21% | [0,537; 0,578] (az gün: 13) |
-| v2 | 7 | 700 | %53,1 | %43,9 | %56,1 | 0,586 | 10 | %40,0 | -0,21% | -0,51% | -0,44% | +1,60% | yok (7 biten gün, en az 10 gerekir) |
-| v3 | 7 | 700 | %53,6 | %43,9 | %56,1 | 0,612 | 43 | %69,8 | +2,45% | +2,15% | -0,44% | +1,60% | yok (7 biten gün, en az 10 gerekir) |
-| v4 | 2 | 200 | %54,0 | %60,0 | %40,0 | 0,624 | 12 | %75,0 | +2,68% | +2,38% | +1,75% | +2,40% | yok (2 biten gün, en az 10 gerekir) |
+| v1 | 14 | 1.399 | %52,9 | %48,1 | %51,9 | 0,562 | 66 | %59,1 | +0,37% | +0,07% | +0,13% | +1,46% | [0,539; 0,584] (az gün: 14) |
+| v2 | 8 | 800 | %54,2 | %49,8 | %50,2 | 0,590 | 12 | %50,0 | +1,05% | +0,75% | +0,38% | +1,99% | yok (8 biten gün, en az 10 gerekir) |
+| v3 | 8 | 800 | %55,5 | %49,8 | %50,2 | 0,600 | 50 | %74,0 | +2,93% | +2,63% | +0,38% | +1,99% | yok (8 biten gün, en az 10 gerekir) |
+| v4 | 3 | 300 | %53,3 | %70,3 | %29,7 | 0,617 | 18 | %83,3 | +3,17% | +2,87% | +3,22% | +3,17% | yok (3 biten gün, en az 10 gerekir) |
 
 Aralık: günlük AUC ortalaması için 5 günlük dairesel blok bootstrap, 5.000 tekrar. 30 günden az veriyle aralık gerçek belirsizliği olduğundan dar gösterir; bu durumda yorumda kullanılmaz.
 
@@ -227,28 +227,28 @@ Yalnız ortak biten günler (adil karşılaştırma):
 
 | Karşılaştırma | Model | Ortak gün | Doğruluk | Hep yükselir | Günlük AUC | Güçlü al isabeti (sayı) | Güçlü al getirisi, maliyet sonrası |
 |---|---|---|---|---|---|---|---|
-| v1-v4 | v1 | 2 | %55,5 | %60,0 | 0,577 | %0,0 (1) | -1,29% |
-| v1-v4 | v2 | 2 | %50,0 | %60,0 | 0,581 | %50,0 (2) | +1,45% |
-| v1-v4 | v3 | 2 | %55,5 | %60,0 | 0,609 | %75,0 (8) | +4,80% |
-| v1-v4 | v4 | 2 | %54,0 | %60,0 | 0,624 | %75,0 (12) | +2,38% |
-| v1-v3 | v1 | 7 | %54,1 | %43,9 | 0,579 | %57,1 (14) | -1,53% |
-| v1-v3 | v2 | 7 | %53,1 | %43,9 | 0,586 | %40,0 (10) | -0,51% |
-| v1-v3 | v3 | 7 | %53,6 | %43,9 | 0,612 | %69,8 (43) | +2,15% |
+| v1-v4 | v1 | 3 | %58,7 | %70,3 | 0,588 | %75,0 (4) | +3,88% |
+| v1-v4 | v2 | 3 | %54,0 | %70,3 | 0,594 | %75,0 (4) | +4,25% |
+| v1-v4 | v3 | 3 | %60,0 | %70,3 | 0,576 | %86,7 (15) | +5,16% |
+| v1-v4 | v4 | 3 | %53,3 | %70,3 | 0,617 | %83,3 (18) | +2,87% |
+| v1-v3 | v1 | 8 | %55,5 | %49,8 | 0,583 | %64,7 (17) | -0,27% |
+| v1-v3 | v2 | 8 | %54,2 | %49,8 | 0,590 | %50,0 (12) | +0,75% |
+| v1-v3 | v3 | 8 | %55,5 | %49,8 | 0,600 | %74,0 (50) | +2,63% |
 
 En yüksek ve en düşük olasılıklı 10 hissenin 5 günlük ortalama getirisi (keşif amaçlı):
 
 | Model | Biten gün | En yüksek 10 | En düşük 10 | Fark | Farkın artı olduğu gün |
 |---|---|---|---|---|---|
-| v1 | 13 | +0,05% | -3,04% | +3,09% | 12 |
-| v2 | 7 | -0,13% | -3,74% | +3,61% | 7 |
-| v3 | 7 | +1,12% | -3,90% | +5,02% | 7 |
-| v4 | 2 | +0,81% | +0,10% | +0,70% | 2 |
+| v1 | 14 | +0,43% | -2,30% | +2,72% | 12 |
+| v2 | 8 | +0,40% | -2,34% | +2,74% | 7 |
+| v3 | 8 | +1,66% | -2,48% | +4,14% | 7 |
+| v4 | 3 | +2,16% | +1,64% | +0,52% | 3 |
 
 Bu ölçü 30.12.2026'da, ilk canlı sonuçlar görüldükten sonra eklendi. Maliyet dahil değildir ve ardışık günlerin dönemleri örtüşür; model seçiminde kullanılmaz.
 <!-- /CANLI:tablo -->
 
 <!-- CANLI:kural -->
-30.12.2026 itibarıyla doğruluk v1, v2 ve v3 için "hep yükselir" kuralının üstünde, "hep düşer" kuralının altında; v4 için "hep yükselir" kuralının altında, "hep düşer" kuralının üstünde kaldı. Biten günlerde basit kuralların iyi olanı v1, v2 ve v3 için "hep düşer"; v4 için "hep yükselir" idi.
+31.12.2026 itibarıyla doğruluk v1, v2 ve v3 için "hep yükselir" kuralının üstünde, "hep düşer" kuralının üstünde; v4 için "hep yükselir" kuralının altında, "hep düşer" kuralının üstünde kaldı. Biten günlerde basit kuralların iyi olanı v1, v2 ve v3 için "hep düşer"; v4 için "hep yükselir" idi.
 <!-- /CANLI:kural -->
 
 ### 6.3 Öğrenen kopyalar (geçmiş test)
@@ -278,7 +278,7 @@ v4 kopyalarının donmuş v4'e göre AUC farkı günlük +0,56 [−0,12; +1,21],
 **AS4.** Canlı dönem henüz kısadır. Tablo 5 ve 6'daki sayılar bu soruyu yanıtlamak için yeterli değildir.
 
 <!-- CANLI:as4 -->
-30.12.2026 itibarıyla doğruluk, hiçbir modelde iki basit kuralın iyi olanını geçmedi.
+31.12.2026 itibarıyla doğruluk, yalnız v1, v2 ve v3 için iki basit kuralın iyi olanını geçti.
 <!-- /CANLI:as4 -->
 
 **AS5.** Yeniden eğitimin ve geçmiş sonuçlara ağırlık verilmesinin iyileşme sağladığı gösterilemedi; donmuş modele göre bütün farkların %95 aralığı sıfırı içerdi. Alan bazlı paylaşım haftalık sıklıkta ilk tasarımdan daha iyi göründü, ancak bu fark sıkı aralıkta ayırt edilemedi. Eğitim sıklıkları arasında da ayırt edilebilir bir fark bulunmadı. v4'teki artış diğer modellerden büyük göründü, ancak bu karşılaştırma önceden planlanmamıştı ve aralıkları sıfırı içerdi (6.3). Kopyaların doğruluğu ve güçlü al isabeti donmuş modelleri geçmedi.
