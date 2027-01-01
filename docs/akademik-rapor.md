@@ -1,6 +1,6 @@
 # Borsa İstanbul Hisselerinde Beş Günlük Yön Tahmini: Dondurulmuş Modellerle Geçmiş ve Canlı Test
 
-*Taslak. Canlı sayıların son güncellemesi: <!--c:tarih-->31.12.2026<!--/-->. Ön bulgular içerir; hakem değerlendirmesinden geçmemiştir.*
+*Taslak. Canlı sayıların son güncellemesi: <!--c:tarih-->01.01.2027<!--/-->. Ön bulgular içerir; hakem değerlendirmesinden geçmemiştir.*
 
 Yazar: Elifnur Bektaş, İstanbul Gedik Üniversitesi, Yönetim Bilişim Sistemleri Bölümü (lisans öğrencisi, 2. sınıf)
 
@@ -210,7 +210,7 @@ Dört modelin kopyalarının günlük, haftalık, iki haftalık ve aylık yenide
 
 ### 6.2 Canlı test
 
-**Tablo 5 ve Tablo 6. Canlı test: bütün biten günler ve yalnız ortak biten günler** (son güncelleme <!--c:tarih-->31.12.2026<!--/-->)
+**Tablo 5 ve Tablo 6. Canlı test: bütün biten günler ve yalnız ortak biten günler** (son güncelleme <!--c:tarih-->01.01.2027<!--/-->)
 
 <!-- CANLI:tablo -->
 Testin başından bugüne, sonucu belli olan bütün tahminler:
@@ -249,7 +249,7 @@ Bu ölçü 30.12.2026'da, ilk canlı sonuçlar görüldükten sonra eklendi. Mal
 <!-- /CANLI:tablo -->
 
 <!-- CANLI:kural -->
-31.12.2026 itibarıyla doğruluk v1, v2 ve v3 için "hep yükselir" kuralının üstünde, "hep düşer" kuralının üstünde; v4 için "hep yükselir" kuralının altında, "hep düşer" kuralının üstünde kaldı. Biten günlerde basit kuralların iyi olanı v1, v2 ve v3 için "hep düşer"; v4 için "hep yükselir" idi.
+01.01.2027 itibarıyla doğruluk v1, v2 ve v3 için "hep yükselir" kuralının üstünde, "hep düşer" kuralının üstünde; v4 için "hep yükselir" kuralının altında, "hep düşer" kuralının üstünde kaldı. Biten günlerde basit kuralların iyi olanı v1, v2 ve v3 için "hep düşer"; v4 için "hep yükselir" idi.
 <!-- /CANLI:kural -->
 
 ### 6.3 Öğrenen kopyalar (geçmiş test)
@@ -279,7 +279,7 @@ v4 kopyalarının donmuş v4'e göre AUC farkı günlük +0,56 [−0,12; +1,21],
 **AS4.** Canlı dönem henüz kısadır. Tablo 5 ve 6'daki sayılar bu soruyu yanıtlamak için yeterli değildir.
 
 <!-- CANLI:as4 -->
-31.12.2026 itibarıyla doğruluk, yalnız v1, v2 ve v3 için iki basit kuralın iyi olanını geçti.
+01.01.2027 itibarıyla doğruluk, yalnız v1, v2 ve v3 için iki basit kuralın iyi olanını geçti.
 <!-- /CANLI:as4 -->
 
 Bu karşılaştırma az sayıda ve örtüşen güne dayanır. 30.12.2026'da hiçbir model iki kuralın iyi olanını geçmezken, 31.12.2026'da bir günün eklenmesiyle üç model geçti. Bu nedenle bulgu olarak yorumlanmaz.
