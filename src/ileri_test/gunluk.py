@@ -242,6 +242,9 @@ def main() -> None:
     else:
         try:
             sys.exit(gunluk())
+        except it_model.ModelDegisti:   # yeniden denemek çözmez; iş akışı bunu hemen kırmızı yapar
+            log.exception("Dondurulmuş model değişmiş; tahmin üretilmedi.")
+            sys.exit(2)
         except Exception:
             log.exception("Günlük ileri test çalışması hata verdi.")
             sys.exit(1)

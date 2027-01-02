@@ -102,11 +102,11 @@ jobs:
 
       - name: Gün içi veriyi al ve yükle (sadece küçük 'anlik' dosyaları)
         if: steps.is.outputs.ad == 'anlik'
-        run: python -m src.data.anlik --kaydet || echo "Gün içi veri bu denemede alınamadı."
+        run: python -m src.data.anlik --kaydet || echo "::warning::Gün içi veri bu denemede alınamadı."
 
       - name: Açılış fiyatlarını kaydet
         if: steps.is.outputs.acilis == 'evet'
-        run: python -m src.ileri_test.gunluk --acilis || echo "Açılış kaydı bu denemede yapılamadı; yedek deneme var."
+        run: python -m src.ileri_test.gunluk --acilis || echo "::warning::Açılış kaydı bu denemede yapılamadı; yedek deneme var. Süre dolarsa 'Süre denetimi' işi kırmızı yapar."
 
       # v3 modeli 19:35'e kadarki haberleri kullanır: tahminden hemen önce alınır. Hata olursa v1 ve v2 etkilenmez.
       - name: KAP haberleri (tahminden önce)
@@ -124,7 +124,15 @@ jobs:
 
       - name: Veriyi güncelle, tahmin et, kaydet, yayınla
         if: steps.is.outputs.ad == 'tahmin'
-        run: python -m src.ileri_test.gunluk || echo "Tahmin bu denemede yapılamadı; yedek deneme var."
+        run: |
+          kod=0
+          python -m src.ileri_test.gunluk || kod=$?
+          if [ "$kod" = "2" ]; then
+            echo "::error::Dondurulmuş model dosyası değişmiş; tahmin üretilmedi."
+            exit 1
+          elif [ "$kod" != "0" ]; then
+            echo "::warning::Tahmin bu denemede yapılamadı; yedek deneme var. Süre dolarsa 'Süre denetimi' işi kırmızı yapar."
+          fi
 
       # KAP haberleri (gün içi): açılış kaydından SONRA çalışır; hata ya da gecikme onu etkilemez
       - name: KAP haberlerini topla
@@ -162,6 +170,12 @@ jobs:
           MAIL_ADRES: ${{ secrets.MAIL_ADRES }}
           MAIL_SIFRE: ${{ secrets.MAIL_SIFRE }}
         run: python -m src.ileri_test.posta || echo "::warning::Durum maili gönderilemedi; sonraki çalışma tekrar dener."
+
+      # Tek denemenin hatası uyarıdır; süre dolduğunda gün hâlâ eksikse iş burada kırmızı olur (eksik başına bir kez).
+      - name: Süre denetimi
+        if: always() && (steps.is.outputs.ad == 'tahmin' || steps.is.outputs.acilis == 'evet')
+        timeout-minutes: 3
+        run: python -m src.ileri_test.denetim
 
       - name: Günlük kaydı
         if: always()

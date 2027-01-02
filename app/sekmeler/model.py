@@ -40,16 +40,16 @@ def _walk_forward_ozeti() -> tuple[pd.DataFrame, pd.DataFrame] | None:
 MODEL_TABLOSU = pd.DataFrame([
     ("v1", "25.11.2026", "Canlı ileri testte (ilk tahmin 27.11)",
      "Günlük fiyat ve hacim (Yahoo Finance): son 1/5/20/60 günlük getiri, oynaklık, 20 ve 50 günlük ortalamaya uzaklık, "
-     "RSI, hacim oranı, gün içi aralık, endekse göre getiri. Toplam 14 özellik.", "51,96", "2019–2026"),
+     "RSI, hacim oranı, gün içi aralık, endekse göre getiri. Toplam 14 özellik.", "52,03", "2021–2026"),
     ("v2", "14.12.2026", "Canlı ileri testte (ilk tahmin 14.12)",
-     "v1'in verileri ve mum formasyonları: gövde, gölgeler, boşluklar, doji, yutan ve çekiç gibi kalıplar.", "52,25", "2019–2026"),
+     "v1'in verileri ve mum formasyonları: gövde, gölgeler, boşluklar, doji, yutan ve çekiç gibi kalıplar.", "52,31", "2021–2026"),
     ("v3", "14.12.2026", "Canlı ileri testte (ilk tahmin 14.12)",
      "v2'nin verileri, grafik formasyonları (destek, direnç, tepe ve dip eğimi) ve KAP haber etiketleri "
-     "(son 5 ve 20 günde olumlu/olumsuz bildirim sayısı).", "52,18", "2021–2026"),
+     "(son 5 ve 20 günde olumlu/olumsuz bildirim sayısı).", "52,12", "2021–2026"),
     ("v4", "15.12.2026", "Canlı ileri testte (ilk tahmin 21.12)",
      "v3'ün verileri ve çeyreklik bilançolar (İş Yatırım): F/K, PD/DD, satış/piyasa değeri, özkaynak kârlılığı, net marj, "
      "borç/özkaynak, reel kâr ve satış büyümesi. Rakamlar raporun KAP'ta yayınlandığı günden itibaren kullanılır.",
-     "52,13", "2021–2026"),
+     "52,04", "2021–2026"),
 ], columns=["Model", "Oluşturulma", "Durum", "Dayandığı veriler", "Geçmiş test AUC ×100", "Test dönemi"])
 
 OLCU_ADLARI = {"isabet": "İsabet", "siralama_gucu": "Sıralama gücü (AUC)", "guclu_al_sayisi": "Güçlü al sayısı",
@@ -79,7 +79,7 @@ def _canli_karsilastirma() -> tuple:
     return karsilastirma.tablo(uc, veri), karsilastirma.tablo(modeller, veri), gunler, saglam, v1_oz, ilk, gunluk
 
 
-GECMIS_ISABET = {"v1": 0.527, "v2": 0.527, "v3": 0.519, "v4": 0.517}   # 2021–2026, aynı günler ve hisseler
+GECMIS_ISABET = {"v1": 0.5265, "v2": 0.5282, "v3": 0.5175, "v4": 0.5170}   # makale Tablo 3 (düzeltilmiş veri)
 HEP_YUKSELIR_2021 = 0.530
 
 
